@@ -6,145 +6,99 @@ import { ProductImages } from '@/components/product/ProductImages'
 import { formatCurrency } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import { Star, Truck, RotateCcw, Shield } from 'lucide-react'
+import { Truck, RotateCcw, Shield } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
-export default async function ProductPage({ params }: { params: { slug: string } }) {
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const tenant = await getTenantContext()
-  
-  if (!tenant) {
-    notFound()
-  }
+  if (!tenant || tenant.type !== 'storefront') notFound()
 
-  // For demo: mock product data
-  const product = {
-    id: 'demo-product-1',
-    name: 'Premium Ürün - ' + params.slug,
-    slug: params.slug,
-    description: 'Bu ürün demo amaçlı gösterilmektedir. Gerçek veritabanı bağlantısı ile tüm ürün bilgileri gösterilecektir.',
-    shortDesc: 'Yüksek kaliteli, modern tasarım',
-    price: 299.90,
-    compareAtPrice: 399.90,
-    stock: 50,
-    sku: 'PRD-001',
-    images: [
-      { url: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800', altText: 'Ürün görseli 1' },
-      { url: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=800', altText: 'Ürün görseli 2' },
-    ],
-    hasVariants: true,
-    variants: [
-      { id: 'var-1', name: 'Küçük', price: 299.90, stock: 20, options: JSON.stringify({ Beden: 'S' }) },
-      { id: 'var-2', name: 'Orta', price: 299.90, stock: 15, options: JSON.stringify({ Beden: 'M' }) },
-      { id: 'var-3', name: 'Büyük', price: 299.90, stock: 15, options: JSON.stringify({ Beden: 'L' }) },
-    ]
-  }
+  const { slug } = await params
+  const product = await prisma.product.findFirst({
+    where: { tenantId: tenant.id, slug, isActive: true },
+    include: {
+      images: { orderBy: { sortOrder: 'asc' } },
+      variants: { where: { isActive: true } },
+    },
+  })
+  if (!product) notFound()
 
-  const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.price
-  const discountPercentage = hasDiscount 
-    ? Math.round((1 - product.price / product.compareAtPrice) * 100)
+  const hasDiscount = product.compareAtPrice != null && product.compareAtPrice > product.price
+  const discountPercentage = hasDiscount
+    ? Math.round((1 - product.price / product.compareAtPrice!) * 100)
     : 0
+  const inStock = !product.trackInventory || product.stock > 0
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="grid md:grid-cols-2 gap-8 mb-12">
-        {/* Product Images */}
+      <div className="mb-12 grid gap-8 md:grid-cols-2">
+        <ProductImages images={product.images.map((image) => ({ url: image.url, altText: image.altText || product.name }))} />
         <div>
-          <ProductImages images={product.images} />
-        </div>
-
-        {/* Product Info */}
-        <div>
-          <h1 className="text-3xl font-bold mb-4">{product.name}</h1>
-          
-          <div className="flex items-baseline gap-3 mb-4">
-            <span className="text-3xl font-bold">
-              {formatCurrency(product.price, tenant.settings.currency)}
-            </span>
+          <h1 className="mb-4 text-3xl font-bold">{product.name}</h1>
+          <div className="mb-4 flex items-baseline gap-3">
+            <span className="text-3xl font-bold">{formatCurrency(product.price, tenant.settings.currency)}</span>
             {hasDiscount && (
               <>
                 <span className="text-xl text-gray-500 line-through">
                   {formatCurrency(product.compareAtPrice!, tenant.settings.currency)}
                 </span>
-                <Badge variant="destructive">
-                  %{discountPercentage} İndirim
-                </Badge>
+                <Badge variant="destructive">%{discountPercentage} İndirim</Badge>
               </>
             )}
           </div>
-
-          <div className="flex items-center gap-2 mb-6">
-            <div className="flex">
-              {[1,2,3,4,5].map((star) => (
-                <Star key={star} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-              ))}
-            </div>
-            <span className="text-sm text-gray-600">(127 değerlendirme)</span>
-          </div>
-
-          {product.stock > 0 ? (
-            <Badge variant="success" className="mb-6">
-              Stokta {product.stock} adet
-            </Badge>
-          ) : (
-            <Badge variant="outline" className="mb-6">
-              Stokta Yok
-            </Badge>
-          )}
-
-          <div className="mb-6">
-            <p className="text-gray-700 leading-relaxed">
-              {product.shortDesc}
-            </p>
-          </div>
-
-          {/* Add to Cart */}
-          <AddToCartButton 
+          <Badge variant={inStock ? 'success' : 'outline'} className="mb-6">
+            {inStock ? `Stokta ${product.stock} adet` : 'Stokta yok'}
+          </Badge>
+          {product.shortDesc && <p className="mb-6 leading-relaxed text-gray-700">{product.shortDesc}</p>}
+          <AddToCartButton
             product={{
               id: product.id,
               name: product.name,
               price: product.price,
               imageUrl: product.images[0]?.url,
-              sku: product.sku,
+              sku: product.sku || undefined,
             }}
-            variants={product.hasVariants ? product.variants : undefined}
+            variants={product.hasVariants ? product.variants.map((variant) => ({
+              id: variant.id,
+              name: variant.name,
+              price: variant.price ?? product.price,
+              stock: variant.stock,
+              options: variant.options,
+            })) : undefined}
             tenantColor={tenant.settings.primaryColor}
           />
-
-          {/* Features */}
-          <div className="mt-8 pt-8 border-t space-y-4">
+          <div className="mt-8 space-y-4 border-t pt-8">
             <div className="flex items-start gap-3">
-              <Truck className="h-5 w-5 text-blue-600 mt-0.5" />
+              <Truck className="mt-0.5 h-5 w-5 text-blue-600" />
               <div>
-                <p className="font-semibold">Hızlı Kargo</p>
-                <p className="text-sm text-gray-600">2-3 iş günü içinde teslimat</p>
+                <p className="font-semibold">Hızlı kargo</p>
+                <p className="text-sm text-gray-600">2-4 iş günü içinde teslimat</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <RotateCcw className="h-5 w-5 text-green-600 mt-0.5" />
+              <RotateCcw className="mt-0.5 h-5 w-5 text-green-600" />
               <div>
-                <p className="font-semibold">Kolay İade</p>
-                <p className="text-sm text-gray-600">14 gün içinde ücretsiz iade</p>
+                <p className="font-semibold">Kolay iade</p>
+                <p className="text-sm text-gray-600">14 gün içinde iade</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <Shield className="h-5 w-5 text-purple-600 mt-0.5" />
+              <Shield className="mt-0.5 h-5 w-5 text-purple-600" />
               <div>
-                <p className="font-semibold">Güvenli Alışveriş</p>
-                <p className="text-sm text-gray-600">256-bit SSL şifreleme</p>
+                <p className="font-semibold">Güvenli alışveriş</p>
+                <p className="text-sm text-gray-600">Ödeme sayfası şifreli bağlantı kullanır</p>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      {/* Product Description */}
-      <Card className="p-6 mb-8">
-        <h2 className="text-2xl font-bold mb-4">Ürün Açıklaması</h2>
-        <div className="prose max-w-none">
-          <p>{product.description}</p>
-        </div>
-      </Card>
+      {product.description && (
+        <Card className="mb-8 p-6">
+          <h2 className="mb-4 text-2xl font-bold">Ürün açıklaması</h2>
+          <p className="whitespace-pre-wrap text-gray-700">{product.description}</p>
+        </Card>
+      )}
     </div>
   )
 }
