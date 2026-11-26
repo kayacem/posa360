@@ -3,6 +3,7 @@ import prisma from '@/lib/db'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { formatCurrency } from '@/lib/utils'
 import { SimpleBarChart } from '@/components/charts/SimpleBarChart'
+import { ModuleGrid } from '@/components/merchant/ModuleGrid'
 
 export default async function MerchantDashboard() {
   const tenantContext = await getTenantContext()
@@ -65,7 +66,8 @@ export default async function MerchantDashboard() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Dashboard</h1>
+      <h1 className="text-2xl font-bold mb-6">Mağaza paneli</h1>
+      <ModuleGrid />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <Card>

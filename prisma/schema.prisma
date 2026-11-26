@@ -126,6 +126,7 @@ model Tenant {
   domainVerifications DomainVerification[]
   returns       Return[]
   tenantPayments TenantPayment[]
+  merchantRecords MerchantRecord[]
 }
 
 /// SaaS pricing plans (editable in super admin). Prices are placeholders until owner sets live rates.
@@ -747,6 +748,37 @@ model TenantPayment {
   @@unique([tenantId, period])
   @@index([tenantId])
   @@index([status])
+}
+
+enum MerchantRecordKind {
+  INVOICE
+  CASH
+  EXPENSE
+  SUPPLIER
+  CHANNEL
+  WAREHOUSE
+  PURCHASE
+  QUOTE
+  BANK
+  NOTIFICATION
+  TASK
+  DOCUMENT
+}
+
+model MerchantRecord {
+  id        String             @id @default(cuid())
+  tenantId  String
+  kind      MerchantRecordKind
+  title     String
+  detail    String             @default("")
+  amount    Float?
+  status    String             @default("OPEN")
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  tenant    Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, kind])
 }
 
 model AuditLog {

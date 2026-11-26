@@ -33,7 +33,7 @@ export default async function StorefrontHome() {
         },
       },
     },
-    take: 8,
+    take: 24,
   })
 
   // Categories
@@ -54,12 +54,14 @@ export default async function StorefrontHome() {
         style={{ backgroundColor: tenant.settings.primaryColor }}
       >
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">
-            Hoş Geldiniz
-          </h1>
-          <p className="text-xl mb-8 opacity-90">
-            Kaliteli ürünler, uygun fiyatlar, hızlı kargo
-          </p>
+            <h1 className="text-4xl md:text-5xl font-bold mb-6">
+              {tenant.name}
+            </h1>
+            <p className="text-xl mb-8 opacity-90">
+              {tenant.slug === 'ornek'
+                ? 'Elbise, çanta ve aksesuar. Küçük bir butik koleksiyonu.'
+                : 'Kaliteli ürünler, uygun fiyatlar, hızlı kargo'}
+            </p>
           <Link href="/products">
             <Button 
               size="lg" 
