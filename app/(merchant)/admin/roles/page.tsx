@@ -6,8 +6,11 @@ const ROLES = [
   { id: 'TENANT_OWNER', title: 'Sahip', body: 'Mağazanın tamamı: ürün, sipariş, ödeme, ekip ve ayarlar.' },
   { id: 'TENANT_ADMIN', title: 'Yönetici', body: 'Operasyon ve ayarlar. Sahip hesabını silmez.' },
   { id: 'TENANT_STAFF', title: 'Personel', body: 'Kendisine açılan izinler kadar: sipariş, ürün veya sadece görüntüleme.' },
-  { id: 'depo', title: 'Depo (personel preset)', body: 'Stok, depo ve sipariş hazırlama. Ekip > izin: warehouse, orders, products.' },
-  { id: 'muhasebe', title: 'Muhasebe (personel preset)', body: 'Faturalar, raporlar, tahsilat. Ekip > izin: accounting, orders.' },
+  { id: 'depocu', title: 'Depocu', body: 'Stok hareketi, sayım, mal kabul. İzin: warehouse, orders, products.' },
+  { id: 'satin_almaci', title: 'Satın almacı', body: 'Tedarikçi ve sipariş. İzin: purchase, warehouse, products.' },
+  { id: 'satis', title: 'Satış', body: 'Sipariş ve ürün; maliyet gizlenir. İzin: orders, products.' },
+  { id: 'muhasebe', title: 'Muhasebe', body: 'Maliyet, değer, SMM. İzin: accounting, orders.' },
+  { id: 'salt_okunur', title: 'Salt okunur', body: 'Panelde görür, hareket yazamaz (izin verilmez).' },
 ]
 
 export default async function RolesPage() {

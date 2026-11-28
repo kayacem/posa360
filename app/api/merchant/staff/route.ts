@@ -24,9 +24,20 @@ export async function POST(req: NextRequest) {
     const email = String(body.email || '').trim().toLowerCase()
     const name = String(body.name || '').trim()
     const password = String(body.password || 'staff123')
+    const allowed = ['orders', 'products', 'settings', 'staff', 'warehouse', 'accounting', 'purchase']
+    if (body.updateScope && body.userId) {
+      await prisma.tenantUser.updateMany({
+        where: { tenantId: ctx.tenantId, userId: body.userId },
+        data: {
+          warehouseIds: Array.isArray(body.warehouseIds) ? body.warehouseIds.filter(Boolean) : [],
+        },
+      })
+      return NextResponse.json({ success: true })
+    }
     const permissions: string[] = Array.isArray(body.permissions)
-      ? body.permissions.filter((p: string) => ['orders', 'products', 'settings', 'staff'].includes(p))
+      ? body.permissions.filter((p: string) => allowed.includes(p))
       : ['orders']
+    const warehouseIds: string[] = Array.isArray(body.warehouseIds) ? body.warehouseIds.filter(Boolean) : []
 
     if (!email || !name) {
       return NextResponse.json({ error: 'email and name required' }, { status: 400 })
@@ -59,10 +70,12 @@ export async function POST(req: NextRequest) {
         userId: user.id,
         role: 'TENANT_STAFF',
         permissions,
+        warehouseIds,
       },
       update: {
         role: 'TENANT_STAFF',
         permissions,
+        warehouseIds,
       },
     })
 

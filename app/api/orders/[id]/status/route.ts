@@ -3,7 +3,7 @@ import { getTenantContext } from '@/lib/tenant'
 import prisma from '@/lib/db'
 import { requireTenantPermission, permissionDeniedResponse } from '@/lib/permissions'
 import { cancelAndRelease } from '@/lib/payments/fulfill'
-import { releaseStock } from '@/lib/stock'
+import { releaseStock, shipReserved } from '@/lib/stock'
 import { notifyOrder } from '@/lib/notify'
 
 const ALLOWED: Record<string, string[]> = {
@@ -75,6 +75,17 @@ export async function PATCH(
     await prisma.orderStatusHistory.create({
       data: { orderId: order.id, status, note: 'Panel' },
     })
+
+    if (status === 'SHIPPED') {
+      await prisma.$transaction(async (tx) => {
+        await shipReserved(
+          tx,
+          order.tenantId,
+          order.id,
+          order.items.map((item) => ({ productId: item.productId, quantity: item.quantity }))
+        )
+      })
+    }
 
     if (status === 'SHIPPED' && order.shipments.length === 0) {
       await prisma.shipment.create({

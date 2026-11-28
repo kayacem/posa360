@@ -135,6 +135,18 @@ model Tenant {
   notificationSettings NotificationSetting[]
   invoiceSettings InvoiceSetting[]
   marketplaceConnections MarketplaceConnection[]
+  warehouses      Warehouse[]
+  stockBalances   StockBalance[]
+  stockLots       StockLot[]
+  stockSerials    StockSerial[]
+  stockTransfers  StockTransfer[]
+  inventoryCounts InventoryCount[]
+  suppliers       Supplier[]
+  purchaseOrders  PurchaseOrder[]
+  productionOrders ProductionOrder[]
+  stockAlerts     StockAlert[]
+  stockSetting    StockSetting?
+  boms            Bom[]
 }
 
 /// SaaS pricing plans (editable in super admin). Prices are placeholders until owner sets live rates.
@@ -194,6 +206,7 @@ model TenantUser {
   userId      String
   role        UserRole
   permissions String[]
+  warehouseIds String[] @default([])
   
   createdAt   DateTime @default(now())
   
@@ -313,6 +326,23 @@ model Product {
   trackInventory Boolean  @default(true)
   stock         Int      @default(0)
   lowStockThreshold Int?
+  minStock      Int      @default(0)
+  maxStock      Int?
+  safetyStock   Int      @default(0)
+  reorderPoint  Int      @default(0)
+  reorderQty    Int      @default(0)
+  
+  unit          String   @default("adet")
+  purchaseUnit  String   @default("adet")
+  salesUnit     String   @default("adet")
+  unitFactor    Float    @default(1)
+  unitConversions String @default("[]")
+  vatRate       Float    @default(0.20)
+  currency      String   @default("TRY")
+  serialTracked Boolean  @default(false)
+  lotTracked    Boolean  @default(false)
+  expiryTracked Boolean  @default(false)
+  lastMovementAt DateTime?
   
   hasVariants   Boolean  @default(false)
   
@@ -340,8 +370,16 @@ model Product {
   orderItems    OrderItem[]
   favorites     Favorite[]
   reviews       Review[]
+  barcodes      ProductBarcode[]
+  stockBalances StockBalance[]
+  stockMovements StockMovement[]
+  stockLots     StockLot[]
+  stockSerials  StockSerial[]
+  bom           Bom?
   
   @@unique([tenantId, slug])
+  @@index([tenantId, sku])
+  @@index([tenantId, barcode])
   @@index([tenantId])
   @@index([tenantId, isActive])
   @@index([tenantId, searchText])
@@ -822,20 +860,343 @@ model AuditLog {
 }
 
 model StockMovement {
+  id            String   @id @default(cuid())
+  tenantId      String
+  productId     String
+  variantId     String?
+  warehouseId   String?
+  toWarehouseId String?
+  locationId    String?
+  quantity      Int
+  kind          String
+  note          String?
+  orderId       String?
+  documentNo    String?
+  userId        String?
+  unitCost      Float    @default(0)
+  extraCost     Float    @default(0)
+  fxRate        Float    @default(1)
+  reversedOfId  String?
+  lotId         String?
+  serialId      String?
+  status        String   @default("POSTED")
+  unit          String   @default("adet")
+  createdAt     DateTime @default(now())
+
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  warehouse     Warehouse? @relation("MoveFrom", fields: [warehouseId], references: [id])
+  toWarehouse   Warehouse? @relation("MoveTo", fields: [toWarehouseId], references: [id])
+
+  @@index([tenantId, productId])
+  @@index([tenantId, warehouseId, createdAt])
+  @@index([tenantId, kind, createdAt])
+  @@index([orderId])
+  @@index([documentNo])
+}
+
+model Warehouse {
+  id          String   @id @default(cuid())
+  tenantId    String
+  code        String
+  name        String
+  kind        String   @default("MAIN")
+  address     String   @default("")
+  isActive    Boolean  @default(true)
+  allowNegative Boolean @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  locations   WarehouseLocation[]
+  balances    StockBalance[]
+  lots        StockLot[]
+  serials     StockSerial[]
+  movesFrom   StockMovement[] @relation("MoveFrom")
+  movesTo     StockMovement[] @relation("MoveTo")
+  transfersOut StockTransfer[] @relation("TransferFrom")
+  transfersIn  StockTransfer[] @relation("TransferTo")
+  counts      InventoryCount[]
+  receipts    GoodsReceipt[]
+  @@unique([tenantId, code])
+  @@index([tenantId])
+}
+
+model WarehouseLocation {
+  id          String   @id @default(cuid())
+  warehouseId String
+  code        String
+  aisle       String   @default("")
+  shelf       String   @default("")
+  bin         String   @default("")
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  @@unique([warehouseId, code])
+}
+
+model StockBalance {
+  id          String   @id @default(cuid())
+  tenantId    String
+  warehouseId String
+  productId   String
+  variantId   String   @default("")
+  onHand      Int      @default(0)
+  reserved    Int      @default(0)
+  inbound     Int      @default(0)
+  avgCost     Float    @default(0)
+  updatedAt   DateTime @updatedAt
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@unique([warehouseId, productId, variantId])
+  @@index([tenantId, productId])
+}
+
+model StockLot {
+  id          String   @id @default(cuid())
+  tenantId    String
+  warehouseId String
+  productId   String
+  variantId   String?
+  lotCode     String
+  expiryDate  DateTime?
+  qty         Int      @default(0)
+  unitCost    Float    @default(0)
+  supplierId  String?
+  createdAt   DateTime @default(now())
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@index([tenantId, productId, expiryDate])
+  @@index([lotCode])
+}
+
+model StockSerial {
+  id          String   @id @default(cuid())
+  tenantId    String
+  warehouseId String?
+  productId   String
+  serial      String
+  status      String   @default("IN_STOCK")
+  orderId     String?
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  warehouse   Warehouse? @relation(fields: [warehouseId], references: [id])
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@unique([tenantId, serial])
+}
+
+model ProductBarcode {
   id          String   @id @default(cuid())
   tenantId    String
   productId   String
   variantId   String?
+  code        String
+  kind        String   @default("INTERNAL")
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@unique([tenantId, code])
+  @@index([productId])
+}
+
+model StockTransfer {
+  id            String   @id @default(cuid())
+  tenantId      String
+  fromWarehouseId String
+  toWarehouseId String
+  status        String   @default("DRAFT")
+  documentNo    String
+  note          String   @default("")
+  userId        String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  fromWarehouse Warehouse @relation("TransferFrom", fields: [fromWarehouseId], references: [id])
+  toWarehouse   Warehouse @relation("TransferTo", fields: [toWarehouseId], references: [id])
+  lines         StockTransferLine[]
+  @@unique([tenantId, documentNo])
+}
+
+model StockTransferLine {
+  id          String @id @default(cuid())
+  transferId  String
+  productId   String
+  variantId   String?
   quantity    Int
-  kind        String
-  note        String?
-  orderId     String?
+  transfer    StockTransfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+}
+
+model InventoryCount {
+  id          String   @id @default(cuid())
+  tenantId    String
+  warehouseId String
+  status      String   @default("DRAFT")
+  freezeMoves Boolean  @default(false)
+  note        String   @default("")
+  userId      String?
   createdAt   DateTime @default(now())
-
+  postedAt    DateTime?
   tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  lines       InventoryCountLine[]
+}
 
-  @@index([tenantId, productId])
-  @@index([orderId])
+model InventoryCountLine {
+  id          String @id @default(cuid())
+  countId     String
+  productId   String
+  variantId   String?
+  expected    Int    @default(0)
+  counted     Int?
+  count       InventoryCount @relation(fields: [countId], references: [id], onDelete: Cascade)
+}
+
+model Supplier {
+  id              String   @id @default(cuid())
+  tenantId        String
+  name            String
+  email           String   @default("")
+  phone           String   @default("")
+  taxNumber       String   @default("")
+  address         String   @default("")
+  paymentTermDays Int      @default(0)
+  leadTimeDays    Int      @default(7)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  products        SupplierProduct[]
+  purchaseOrders  PurchaseOrder[]
+  @@index([tenantId])
+}
+
+model SupplierProduct {
+  id          String  @id @default(cuid())
+  supplierId  String
+  productId   String
+  supplierSku String  @default("")
+  lastPrice   Float   @default(0)
+  currency    String  @default("TRY")
+  leadTimeDays Int    @default(7)
+  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  @@unique([supplierId, productId])
+}
+
+model PurchaseOrder {
+  id          String   @id @default(cuid())
+  tenantId    String
+  supplierId  String
+  warehouseId String?
+  status      String   @default("DRAFT")
+  documentNo  String
+  note        String   @default("")
+  currency    String   @default("TRY")
+  fxRate      Float    @default(1)
+  extraCost   Float    @default(0)
+  expectedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  supplier    Supplier @relation(fields: [supplierId], references: [id])
+  lines       PurchaseOrderLine[]
+  receipts    GoodsReceipt[]
+  @@unique([tenantId, documentNo])
+  @@index([tenantId, status])
+}
+
+model PurchaseOrderLine {
+  id          String @id @default(cuid())
+  purchaseId  String
+  productId   String
+  variantId   String?
+  quantity    Int
+  receivedQty Int    @default(0)
+  unitCost    Float  @default(0)
+  purchase    PurchaseOrder @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+}
+
+model GoodsReceipt {
+  id          String   @id @default(cuid())
+  tenantId    String
+  purchaseId  String?
+  warehouseId String
+  documentNo  String
+  status      String   @default("DRAFT")
+  createdAt   DateTime @default(now())
+  purchase    PurchaseOrder? @relation(fields: [purchaseId], references: [id])
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  lines       GoodsReceiptLine[]
+}
+
+model GoodsReceiptLine {
+  id          String @id @default(cuid())
+  receiptId   String
+  productId   String
+  orderedQty  Int    @default(0)
+  receivedQty Int    @default(0)
+  damagedQty  Int    @default(0)
+  excessQty   Int    @default(0)
+  receipt     GoodsReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+}
+
+model Bom {
+  id          String   @id @default(cuid())
+  tenantId    String
+  productId   String   @unique
+  wasteRate   Float    @default(0)
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  lines       BomLine[]
+}
+
+model BomLine {
+  id          String @id @default(cuid())
+  bomId       String
+  componentId String
+  quantity    Float
+  bom         Bom    @relation(fields: [bomId], references: [id], onDelete: Cascade)
+}
+
+model ProductionOrder {
+  id          String   @id @default(cuid())
+  tenantId    String
+  productId   String
+  warehouseId String?
+  qty         Int
+  produced    Int      @default(0)
+  status      String   @default("DRAFT")
+  documentNo  String
+  createdAt   DateTime @default(now())
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model BundleItem {
+  id            String @id @default(cuid())
+  productId     String
+  componentId   String
+  quantity      Int    @default(1)
+  @@unique([productId, componentId])
+}
+
+model StockAlert {
+  id          String   @id @default(cuid())
+  tenantId    String
+  productId   String
+  warehouseId String?
+  kind        String
+  message     String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@index([tenantId, isRead])
+}
+
+model StockSetting {
+  id              String  @id @default(cuid())
+  tenantId        String  @unique
+  costingMethod   String  @default("AVERAGE")
+  allowNegative   Boolean @default(false)
+  deadStockDays   Int     @default(90)
+  notifyEmail     String  @default("")
+  telegramChatId  String  @default("")
+  whatsappTo      String  @default("")
+  countingFrozen  Boolean @default(false)
+  tenant          Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 }
 
 model ContentBlock {

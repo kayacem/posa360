@@ -43,9 +43,21 @@ export async function updateProductStock(formData: FormData) {
   const productId = String(formData.get('productId') || '')
   const stock = Number(formData.get('stock'))
   if (!id || !productId || !Number.isFinite(stock)) return
-  await prisma.product.updateMany({
-    where: { id: productId, tenantId: id },
-    data: { stock: Math.max(0, Math.round(stock)) },
+  const product = await prisma.product.findFirst({ where: { id: productId, tenantId: id } })
+  if (!product) return
+  const diff = Math.round(stock) - product.stock
+  if (diff === 0) return
+  const { defaultWarehouse, postMovement } = await import('@/lib/stock')
+  const warehouse = await defaultWarehouse(id)
+  if (!warehouse) return
+  await postMovement({
+    tenantId: id,
+    productId,
+    warehouseId: warehouse.id,
+    quantity: Math.abs(diff),
+    kind: diff > 0 ? 'COUNT_PLUS' : 'COUNT_MINUS',
+    note: 'Panel stok düzeltmesi (sayım hareketi)',
+    documentNo: `ADJ-${productId.slice(-6)}`,
   })
   revalidatePath('/admin/stock')
 }

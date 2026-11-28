@@ -12,7 +12,8 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
     const tenantContext = await getTenantContext()
     if (!tenantContext) return NextResponse.json({ error: 'Tenant bulunamadı' }, { status: 404 })
 
-    const { action } = await req.json()
+    const body = await req.json()
+    const { action } = body
     const ret = await prisma.return.findFirst({
       where: { id: (await context.params).id, tenantId: tenantContext.id },
       include: { returnItems: { include: { orderItem: true } } },
@@ -35,11 +36,21 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
         where: { id: (await context.params).id },
         data: { status: 'RECEIVED' },
       })
+      const { defaultWarehouse, postMovement } = await import('@/lib/stock')
+      const warehouse = await defaultWarehouse(tenantContext.id)
       for (const item of ret.returnItems) {
-        await prisma.product.update({
-          where: { id: item.orderItem.productId },
-          data: { stock: { increment: item.quantity } },
-        })
+        if (warehouse) {
+          await postMovement({
+            tenantId: tenantContext.id,
+            productId: item.orderItem.productId,
+            warehouseId: warehouse.id,
+            quantity: item.quantity,
+            kind: body.restock === false || body.damaged ? 'WASTE' : 'CUSTOMER_RETURN',
+            note: body.damaged ? 'İade hasarlı — stoğa girmez' : 'Müşteri iadesi',
+            documentNo: ret.returnNumber,
+            orderId: ret.orderId,
+          })
+        }
       }
     } else if (action === 'refund') {
       await prisma.return.update({

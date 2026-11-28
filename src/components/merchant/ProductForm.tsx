@@ -24,9 +24,15 @@ export function ProductForm({
     name: '',
     slug: '',
     sku: '',
+    barcode: '',
     description: '',
     price: '',
+    costPrice: '',
     stock: '',
+    unit: 'adet',
+    vatRate: '0.20',
+    minStock: '0',
+    reorderPoint: '0',
     categoryId: categories[0]?.id || '',
     brandId: brands[0]?.id || '',
     isActive: true,
@@ -66,6 +72,10 @@ export function ProductForm({
           ...formData,
           price: parseFloat(formData.price),
           stock: parseInt(formData.stock),
+          vatRate: parseFloat(formData.vatRate),
+          minStock: parseInt(formData.minStock || '0'),
+          reorderPoint: parseInt(formData.reorderPoint || '0'),
+          costPrice: formData.costPrice ? parseFloat(formData.costPrice) : 0,
         }),
       })
 
@@ -118,6 +128,14 @@ export function ProductForm({
               placeholder="SGS24-BLK-128"
             />
           </div>
+          <div>
+            <label className="block text-sm font-medium mb-2">Barkod</label>
+            <Input
+              value={formData.barcode}
+              onChange={(e) => setFormData((prev) => ({ ...prev, barcode: e.target.value }))}
+              placeholder="EAN-13 veya iç kod"
+            />
+          </div>
 
           <div>
             <label className="block text-sm font-medium mb-2">Açıklama</label>
@@ -144,7 +162,7 @@ export function ProductForm({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">Stok *</label>
+              <label className="block text-sm font-medium mb-2">Açılış stoğu</label>
               <Input
                 required
                 type="number"
@@ -153,6 +171,46 @@ export function ProductForm({
                 onChange={(e) => setFormData((prev) => ({ ...prev, stock: e.target.value }))}
                 placeholder="100"
               />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-2">Alış fiyatı</label>
+              <Input
+                type="number"
+                step="0.01"
+                value={formData.costPrice}
+                onChange={(e) => setFormData((prev) => ({ ...prev, costPrice: e.target.value }))}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-2">Birim</label>
+              <Input value={formData.unit} onChange={(e) => setFormData((prev) => ({ ...prev, unit: e.target.value }))} />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-2">KDV</label>
+              <select
+                className="w-full border rounded-md p-2"
+                value={formData.vatRate}
+                onChange={(e) => setFormData((prev) => ({ ...prev, vatRate: e.target.value }))}
+              >
+                <option value="0.01">%1</option>
+                <option value="0.10">%10</option>
+                <option value="0.20">%20</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-2">Min / ROP</label>
+              <div className="grid grid-cols-2 gap-2">
+                <Input
+                  type="number"
+                  value={formData.minStock}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, minStock: e.target.value }))}
+                />
+                <Input
+                  type="number"
+                  value={formData.reorderPoint}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, reorderPoint: e.target.value }))}
+                />
+              </div>
             </div>
           </div>
 

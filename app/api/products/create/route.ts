@@ -3,6 +3,7 @@ import { getTenantContext } from '@/lib/tenant'
 import prisma from '@/lib/db'
 import { permissionDeniedResponse, requireTenantPermission } from '@/lib/permissions'
 import { productSearchText } from '@/lib/product-search'
+import { defaultWarehouse, postMovement } from '@/lib/stock'
 
 export async function POST(req: NextRequest) {
   try {
@@ -30,9 +31,19 @@ export async function POST(req: NextRequest) {
         name: data.name,
         slug: data.slug,
         sku: data.sku,
+        barcode: data.barcode || null,
         description: data.description || '',
         price: data.price,
-        stock: data.stock,
+        costPrice: data.costPrice ? Number(data.costPrice) : null,
+        stock: 0,
+        unit: data.unit || 'adet',
+        purchaseUnit: data.purchaseUnit || data.unit || 'adet',
+        salesUnit: data.salesUnit || data.unit || 'adet',
+        unitFactor: Number(data.unitFactor) || 1,
+        vatRate: data.vatRate != null ? Number(data.vatRate) : 0.2,
+        minStock: Number(data.minStock) || 0,
+        reorderPoint: Number(data.reorderPoint) || 0,
+        reorderQty: Number(data.reorderQty) || 0,
         brandId: data.brandId || null,
         isActive: data.isActive ?? true,
         isFeatured: false,
@@ -52,6 +63,23 @@ export async function POST(req: NextRequest) {
           categoryId: data.categoryId,
         },
       })
+    }
+
+    const opening = parseInt(String(data.stock || 0), 10)
+    if (opening > 0) {
+      const warehouse = await defaultWarehouse(tenantContext.id)
+      if (warehouse) {
+        await postMovement({
+          tenantId: tenantContext.id,
+          productId: product.id,
+          warehouseId: warehouse.id,
+          quantity: opening,
+          kind: 'OPENING',
+          note: 'Ürün kartı açılış stoğu',
+          userId: ctx.userId,
+          unitCost: Number(data.costPrice) || 0,
+        })
+      }
     }
 
     return NextResponse.json({ success: true, product })
