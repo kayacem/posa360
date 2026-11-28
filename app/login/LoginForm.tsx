@@ -45,9 +45,10 @@ export function LoginForm() {
     } else if (role === 'TENANT_OWNER' || role === 'TENANT_ADMIN' || role === 'TENANT_STAFF') {
       const slug = tenants[0]?.tenantSlug
       if (onHub && slug) {
-        // Store panels live on the store's own address (session cookies are per host).
-        setStoreHint(`${slug}.posa360.com`)
-        setLoading(false)
+        const dest = host === 'localhost' || host === '127.0.0.1'
+          ? `http://${slug}.localhost:${window.location.port || '43210'}/admin`
+          : `https://${slug}.posa360.com/admin`
+        window.location.href = dest
         return
       }
       router.push('/admin')

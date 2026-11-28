@@ -1,64 +1,101 @@
+import { auth } from '@/lib/next-auth'
 import { getTenantContext } from '@/lib/tenant'
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
-import Link from 'next/link'
+import prisma from '@/lib/db'
+import { daysRemaining } from '@/lib/billing'
 import { BrandingEditor } from '@/components/merchant/BrandingEditor'
+import { PasswordForm, PlanSwitch, ProfileForm } from '@/components/workspace/AccountForms'
+import Link from 'next/link'
 
 export default async function SettingsPage() {
   const tenantContext = await getTenantContext()
+  if (!tenantContext) return <div>Tenant bulunamadı</div>
+  const session = await auth()
 
-  if (!tenantContext) {
-    return <div>Tenant bulunamadı</div>
-  }
+  const [tenant, plans] = await Promise.all([
+    prisma.tenant.findUnique({
+      where: { id: tenantContext.id },
+      select: {
+        plan: true,
+        status: true,
+        trialEndsAt: true,
+        nextPaymentDue: true,
+        billingInterval: true,
+        contactPhone: true,
+        contactPerson: true,
+        contactEmail: true,
+        customDomain: true,
+      },
+    }),
+    prisma.plan.findMany({ where: { isActive: true }, orderBy: { sortOrder: 'asc' } }),
+  ])
+  const billing = daysRemaining({
+    trialEndsAt: tenant?.trialEndsAt ?? null,
+    nextPaymentDue: tenant?.nextPaymentDue ?? null,
+    status: tenant?.status ?? 'TRIAL',
+  })
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold mb-6">Mağaza Ayarları</h1>
-
-      <div className="space-y-6">
-        <BrandingEditor
-          initial={{
-            name: tenantContext.name,
-            primaryColor: tenantContext.settings.primaryColor || '#000000',
-            secondaryColor: tenantContext.settings.secondaryColor || '#ffffff',
-            logoUrl: tenantContext.settings.logoUrl || '',
-            bannerUrl: tenantContext.settings.bannerUrl || '',
-          }}
-        />
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Genel Bilgiler</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-1">Slug</label>
-                <p className="text-gray-900">{tenantContext.slug}</p>
-              </div>
-              {tenantContext.customDomain && (
-                <div>
-                  <label className="block text-sm font-medium mb-1">Özel Domain</label>
-                  <p className="text-gray-900">{tenantContext.customDomain}</p>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Ödeme & Kargo</CardTitle>
-          </CardHeader>
-          <CardContent className="flex gap-3">
-            <Link className="text-sm underline" href="/admin/settings/payment">
-              Ödeme ayarları
-            </Link>
-            <Link className="text-sm underline" href="/admin/settings/shipping">
-              Kargo ayarları
-            </Link>
-          </CardContent>
-        </Card>
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight">Ayarlar</h1>
+        <p className="mt-1 text-sm text-neutral-500">{tenantContext.slug}.posa360.com</p>
       </div>
+
+      <section className="rounded-2xl border border-black/5 bg-white p-5">
+        <h2 className="font-semibold">Abonelik</h2>
+        <p className="mt-2 text-sm text-neutral-600">
+          Paket: <strong>{tenant?.plan}</strong> · {billing.label}
+          {tenant?.billingInterval === 'yearly' ? ' · yıllık' : ' · aylık'}
+        </p>
+        <div className="mt-5">
+          <PlanSwitch
+            current={tenant?.plan || 'baslangic'}
+            plans={plans.map((plan) => ({
+              slug: plan.slug,
+              name: plan.name,
+              monthlyPrice: plan.monthlyPrice,
+              yearlyPrice: plan.yearlyPrice,
+              description: plan.description,
+            }))}
+          />
+        </div>
+      </section>
+
+      <section className="grid gap-6 md:grid-cols-2">
+        <div className="rounded-2xl border border-black/5 bg-white p-5">
+          <h2 className="mb-4 font-semibold">Kullanıcı bilgileri</h2>
+          <ProfileForm
+            name={session?.user?.name || tenant?.contactPerson || ''}
+            email={session?.user?.email || tenant?.contactEmail || ''}
+            phone={tenant?.contactPhone || ''}
+          />
+        </div>
+        <div className="rounded-2xl border border-black/5 bg-white p-5">
+          <h2 className="mb-4 font-semibold">Şifre</h2>
+          <PasswordForm />
+        </div>
+      </section>
+
+      <BrandingEditor
+        initial={{
+          name: tenantContext.name,
+          primaryColor: tenantContext.settings.primaryColor || '#000000',
+          secondaryColor: tenantContext.settings.secondaryColor || '#ffffff',
+          logoUrl: tenantContext.settings.logoUrl || '',
+          bannerUrl: tenantContext.settings.bannerUrl || '',
+        }}
+      />
+
+      <section className="rounded-2xl border border-black/5 bg-white p-5">
+        <h2 className="font-semibold">Mağaza</h2>
+        <p className="mt-2 text-sm">Adres: {tenantContext.slug}.posa360.com</p>
+        {tenant?.customDomain && <p className="text-sm">Özel alan adı: {tenant.customDomain}</p>}
+        <div className="mt-3 flex gap-4 text-sm">
+          <Link className="underline" href="/admin/settings/payment">Ödeme</Link>
+          <Link className="underline" href="/admin/settings/shipping">Kargo</Link>
+          <Link className="underline" href="/admin/setup">Kurulum</Link>
+        </div>
+      </section>
     </div>
   )
 }

@@ -13,13 +13,13 @@ const PLANS = [
   {
     slug: 'baslangic', name: 'Başlangıç', description: 'Yeni mağazalar için sade başlangıç.',
     monthlyPrice: 990, yearlyPrice: 9504,
-    features: ['Kendi subdomain', 'Sipariş & iade yönetimi', 'iyzico / havale', 'CSV ürün yükleme', 'Temel tema'],
+    features: ['E-ticaret', 'Amazon / Etsy / Trendyol araştırma', 'Stok takip', 'Muhasebe', 'Adisyon', 'Randevu', 'Konaklama', 'İş yönetim', 'QR menü', 'Site SEO check'],
     maxProducts: 100, maxOrders: 1000, maxStaff: 2, highlighted: false, sortOrder: 1,
   },
   {
     slug: 'profesyonel', name: 'Profesyonel', description: 'Büyüyen markalar için tam operasyon.',
     monthlyPrice: 1990, yearlyPrice: 19104,
-    features: ['Özel domain', 'Sipariş–iade–kargo tek panel', 'iyzico / PayTR / kapıda', 'Yurtiçi / Aras / MNG / Sürat / PTT', 'Personel yetkileri', 'Tema düzenleyici', 'CSV toplu yükleme'],
+    features: ['Başlangıçtaki her şey', 'Özel alan adı', 'Daha yüksek stok ve sipariş limiti', 'Personel yetkileri', 'Kargo ve ödeme bağlantıları'],
     maxProducts: 2000, maxOrders: 20000, maxStaff: 10, highlighted: true, sortOrder: 2,
   },
   {

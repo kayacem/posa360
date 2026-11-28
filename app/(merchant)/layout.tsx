@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation'
 import { auth } from '@/lib/next-auth'
 import { getTenantContext } from '@/lib/tenant'
-import { AdminShell } from '@/components/merchant/AdminShell'
+import prisma from '@/lib/db'
+import { daysRemaining } from '@/lib/billing'
+import { WorkspaceShell } from '@/components/workspace/WorkspaceShell'
 
 export default async function MerchantLayout({
   children,
@@ -15,17 +17,29 @@ export default async function MerchantLayout({
   }
 
   const tenant = await getTenantContext()
+  if (!tenant || tenant.type !== 'merchant-admin') {
+    return <div className="p-8">Mağaza bulunamadı</div>
+  }
+
+  const row = await prisma.tenant.findUnique({
+    where: { id: tenant.id },
+    select: { trialEndsAt: true, nextPaymentDue: true, status: true },
+  })
+  const billing = daysRemaining({
+    trialEndsAt: row?.trialEndsAt ?? null,
+    nextPaymentDue: row?.nextPaymentDue ?? null,
+    status: row?.status ?? 'TRIAL',
+  })
 
   return (
-    <div className="min-h-screen bg-[#f3f4f6] text-neutral-950">
-      <AdminShell
-        storeName={tenant?.name || 'Mağaza'}
-        userName={session.user.name || 'Yönetici'}
-        userEmail={session.user.email || ''}
-      />
-      <main className="mx-auto max-w-[1180px] px-4 py-6">
-        {children}
-      </main>
-    </div>
+    <WorkspaceShell
+      storeName={tenant.name}
+      storeSlug={tenant.slug}
+      userName={session.user.name || 'Yönetici'}
+      userEmail={session.user.email || ''}
+      daysLabel={billing.label}
+    >
+      {children}
+    </WorkspaceShell>
   )
 }
