@@ -21,7 +21,7 @@ export const WORKSPACE_APPS: WorkspaceApp[] = [
   { id: 'eticaret', href: '/admin', title: 'E-ticaret', hint: 'Mağaza, sipariş, vitrin' },
   { id: 'pazaryeri', href: '/admin/apps/pazaryeri', title: 'Pazaryeri araştırma', hint: 'Amazon, Etsy, Trendyol' },
   { id: 'stok', href: '/admin/stock', title: 'Stok takip', hint: 'Adet ve kritik eşik' },
-  { id: 'muhasebe', href: '/admin/apps/muhasebe', title: 'Muhasebe', hint: 'Kasa, gider, fatura' },
+  { id: 'muhasebe', href: '/admin/accounting', title: 'Muhasebe', hint: 'TDHP, yevmiye, e-fatura' },
   { id: 'adisyon', href: '/admin/apps/adisyon', title: 'Adisyon', hint: 'Masa ve sipariş' },
   { id: 'randevu', href: '/admin/apps/randevu', title: 'Randevu', hint: 'Saat ve müşteri' },
   { id: 'konaklama', href: '/admin/apps/konaklama', title: 'Konaklama', hint: 'Oda ve rezervasyon' },

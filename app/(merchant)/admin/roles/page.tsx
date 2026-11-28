@@ -9,8 +9,9 @@ const ROLES = [
   { id: 'depocu', title: 'Depocu', body: 'Stok hareketi, sayım, mal kabul. İzin: warehouse, orders, products.' },
   { id: 'satin_almaci', title: 'Satın almacı', body: 'Tedarikçi ve sipariş. İzin: purchase, warehouse, products.' },
   { id: 'satis', title: 'Satış', body: 'Sipariş ve ürün; maliyet gizlenir. İzin: orders, products.' },
-  { id: 'muhasebe', title: 'Muhasebe', body: 'Maliyet, değer, SMM. İzin: accounting, orders.' },
-  { id: 'salt_okunur', title: 'Salt okunur', body: 'Panelde görür, hareket yazamaz (izin verilmez).' },
+  { id: 'muhasebe', title: 'Muhasebe', body: 'Yevmiye, fatura, beyanname. İzin: accounting, orders.' },
+  { id: 'denetci', title: 'Denetçi', body: 'Mizan ve fiş okur, yazamaz. İzin: audit.' },
+  { id: 'salt_okunur', title: 'Salt okunur', body: 'Rapor görür. İzin: audit.' },
 ]
 
 export default async function RolesPage() {

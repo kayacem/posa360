@@ -4,6 +4,7 @@ import prisma from '@/lib/db'
 import { requireTenantPermission, permissionDeniedResponse } from '@/lib/permissions'
 import { cancelAndRelease } from '@/lib/payments/fulfill'
 import { releaseStock, shipReserved } from '@/lib/stock'
+import { postSaleFromOrder } from '@/lib/accounting'
 import { notifyOrder } from '@/lib/notify'
 
 const ALLOWED: Record<string, string[]> = {
@@ -85,6 +86,18 @@ export async function PATCH(
           order.items.map((item) => ({ productId: item.productId, quantity: item.quantity }))
         )
       })
+      await postSaleFromOrder(
+        order.tenantId,
+        {
+          id: order.id,
+          orderNumber: order.orderNumber,
+          customerName: order.customerName,
+          customerEmail: order.customerEmail,
+          subtotal: order.subtotal,
+          taxAmount: order.taxAmount,
+          items: order.items.map((item) => ({ productId: item.productId, quantity: item.quantity, total: item.total })),
+        }
+      ).catch((err) => console.error('acc sale', err))
     }
 
     if (status === 'SHIPPED' && order.shipments.length === 0) {

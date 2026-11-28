@@ -147,6 +147,27 @@ model Tenant {
   stockAlerts     StockAlert[]
   stockSetting    StockSetting?
   boms            Bom[]
+  accAccounts     AccAccount[]
+  accPeriods      AccPeriod[]
+  accVouchers     AccVoucher[]
+  accPartners     AccPartner[]
+  accInvoices     AccInvoice[]
+  accCashAccounts AccCashAccount[]
+  accChecks       AccCheck[]
+  accAssets       AccAsset[]
+  accEmployees    AccEmployee[]
+  accPayrolls     AccPayroll[]
+  accFxRates      AccFxRate[]
+  accMappings     AccMapping[]
+  accBudgets      AccBudget[]
+  accCostCenters  AccCostCenter[]
+  accProjects     AccProject[]
+  accTaxCalendar  AccTaxCalendar[]
+  accSetting      AccSetting?
+  accSequences    AccSequence[]
+  accBankStatements AccBankStatement[]
+  accInbox        AccInbox[]
+  accEdefter      AccEdefter[]
 }
 
 /// SaaS pricing plans (editable in super admin). Prices are placeholders until owner sets live rates.
@@ -1269,4 +1290,379 @@ model MarketplaceConnection {
   lastSyncAt  DateTime?
   tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   @@unique([tenantId, channel])
+}
+
+model AccAccount {
+  id          String   @id @default(cuid())
+  tenantId    String
+  code        String
+  name        String
+  type        String
+  classNo     Int
+  parentId    String?
+  isLeaf      Boolean  @default(true)
+  currency    String   @default("TRY")
+  isActive    Boolean  @default(true)
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  lines       AccLine[]
+  @@unique([tenantId, code])
+  @@index([tenantId, classNo])
+}
+
+model AccPeriod {
+  id          String   @id @default(cuid())
+  tenantId    String
+  year        Int
+  startDate   DateTime
+  endDate     DateTime
+  status      String   @default("OPEN")
+  lockedAt    DateTime?
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  vouchers    AccVoucher[]
+  @@unique([tenantId, year])
+}
+
+model AccSequence {
+  id          String @id @default(cuid())
+  tenantId    String
+  year        Int
+  kind        String
+  last        Int    @default(0)
+  tenant      Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@unique([tenantId, year, kind])
+}
+
+model AccVoucher {
+  id            String   @id @default(cuid())
+  tenantId      String
+  periodId      String
+  date          DateTime
+  number        Int
+  type          String
+  description   String   @default("")
+  currency      String   @default("TRY")
+  fxRate        Float    @default(1)
+  status        String   @default("POSTED")
+  reversedOfId  String?
+  source        String   @default("MANUAL")
+  sourceId      String?
+  costCenterId  String?
+  projectId     String?
+  userId        String?
+  yearHash      Int      @default(0)
+  createdAt     DateTime @default(now())
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  period        AccPeriod @relation(fields: [periodId], references: [id])
+  lines         AccLine[]
+  @@unique([tenantId, yearHash, type, number])
+  @@index([tenantId, date])
+  @@index([tenantId, source, sourceId])
+}
+
+model AccLine {
+  id          String  @id @default(cuid())
+  voucherId   String
+  accountId   String
+  debit       Float   @default(0)
+  credit      Float   @default(0)
+  description String  @default("")
+  partnerId   String?
+  currency    String  @default("TRY")
+  fxRate      Float   @default(1)
+  fxDebit     Float   @default(0)
+  fxCredit    Float   @default(0)
+  documentNo  String?
+  dueDate     DateTime?
+  voucher     AccVoucher @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+  account     AccAccount @relation(fields: [accountId], references: [id])
+  @@index([accountId])
+  @@index([partnerId])
+}
+
+model AccPartner {
+  id              String   @id @default(cuid())
+  tenantId        String
+  kind            String   @default("CUSTOMER")
+  title           String
+  taxOffice       String   @default("")
+  vkn             String   @default("")
+  tckn            String   @default("")
+  email           String   @default("")
+  phone           String   @default("")
+  address         String   @default("")
+  iban            String   @default("")
+  bankName        String   @default("")
+  paymentTermDays Int      @default(0)
+  riskLimit       Float    @default(0)
+  accountCode     String   @default("120")
+  customerId      String?
+  supplierId      String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoices        AccInvoice[]
+  @@index([tenantId, kind])
+  @@index([tenantId, vkn])
+}
+
+model AccInvoice {
+  id              String   @id @default(cuid())
+  tenantId        String
+  kind            String
+  partnerId       String
+  number          String
+  date            DateTime
+  dueDate         DateTime?
+  currency        String   @default("TRY")
+  fxRate          Float    @default(1)
+  subtotal        Float    @default(0)
+  discount        Float    @default(0)
+  vatAmount       Float    @default(0)
+  withholding     Float    @default(0)
+  total           Float    @default(0)
+  eDocType        String   @default("EARSIV")
+  ublXml          String   @default("")
+  gibUuid         String?
+  gibStatus       String   @default("DRAFT")
+  ettn            String?
+  voucherId       String?
+  status          String   @default("DRAFT")
+  note            String   @default("")
+  createdAt       DateTime @default(now())
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  partner         AccPartner @relation(fields: [partnerId], references: [id])
+  lines           AccInvoiceLine[]
+  allocations     AccAllocation[]
+  @@unique([tenantId, kind, number])
+  @@index([tenantId, date])
+}
+
+model AccInvoiceLine {
+  id               String @id @default(cuid())
+  invoiceId        String
+  productId        String?
+  description      String
+  qty              Float  @default(1)
+  unit             String @default("adet")
+  price            Float  @default(0)
+  vatRate          Float  @default(0.2)
+  withholdingRate  Float  @default(0)
+  discount         Float  @default(0)
+  amount           Float  @default(0)
+  invoice          AccInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+model AccAllocation {
+  id         String @id @default(cuid())
+  invoiceId  String
+  voucherId  String
+  amount     Float
+  invoice    AccInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+model AccCashAccount {
+  id                 String  @id @default(cuid())
+  tenantId           String
+  kind               String
+  name               String
+  accountCode        String
+  currency           String  @default("TRY")
+  iban               String  @default("")
+  bankName           String  @default("")
+  posCommissionRate  Float   @default(0)
+  blockedAmount      Float   @default(0)
+  isActive           Boolean @default(true)
+  tenant             Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model AccBankStatement {
+  id          String   @id @default(cuid())
+  tenantId    String
+  cashId      String
+  importedAt  DateTime @default(now())
+  source      String   @default("CSV")
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  lines       AccBankLine[]
+}
+
+model AccBankLine {
+  id               String   @id @default(cuid())
+  statementId      String
+  date             DateTime
+  amount           Float
+  description      String   @default("")
+  ref              String   @default("")
+  matchedVoucherId String?
+  statement        AccBankStatement @relation(fields: [statementId], references: [id], onDelete: Cascade)
+}
+
+model AccCheck {
+  id          String   @id @default(cuid())
+  tenantId    String
+  kind        String
+  instrument  String   @default("CHECK")
+  partnerId   String?
+  amount      Float
+  dueDate     DateTime
+  number      String
+  status      String   @default("PORTFOLIO")
+  voucherId   String?
+  note        String   @default("")
+  createdAt   DateTime @default(now())
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@index([tenantId, dueDate])
+}
+
+model AccAsset {
+  id               String   @id @default(cuid())
+  tenantId         String
+  name             String
+  purchaseDate     DateTime
+  cost             Float
+  usefulLifeMonths Int
+  method           String   @default("STRAIGHT")
+  accountCode      String   @default("255")
+  accumCode        String   @default("257")
+  residual         Float    @default(0)
+  revaluedAmount   Float    @default(0)
+  soldAt           DateTime?
+  saleAmount       Float?
+  accumulated      Float    @default(0)
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model AccEmployee {
+  id          String   @id @default(cuid())
+  tenantId    String
+  name        String
+  tckn        String   @default("")
+  sgkNo       String   @default("")
+  salary      Float    @default(0)
+  startDate   DateTime @default(now())
+  leaveDays   Float    @default(14)
+  isActive    Boolean  @default(true)
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  payrolls    AccPayroll[]
+}
+
+model AccPayroll {
+  id            String  @id @default(cuid())
+  tenantId      String
+  employeeId    String
+  period        String
+  gross         Float
+  sgkEmployee   Float   @default(0)
+  sgkEmployer   Float   @default(0)
+  incomeTax     Float   @default(0)
+  stamp         Float   @default(0)
+  net           Float
+  voucherId     String?
+  tenant        Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee      AccEmployee @relation(fields: [employeeId], references: [id])
+  @@unique([employeeId, period])
+}
+
+model AccFxRate {
+  id               String   @id @default(cuid())
+  tenantId         String
+  date             DateTime
+  currency         String
+  buying           Float
+  selling          Float
+  effectiveBuying  Float    @default(0)
+  effectiveSelling Float    @default(0)
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@unique([tenantId, date, currency])
+}
+
+model AccMapping {
+  id          String @id @default(cuid())
+  tenantId    String
+  event       String
+  debitCode   String
+  creditCode  String
+  vatCode     String @default("391")
+  extra       String @default("{}")
+  tenant      Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@unique([tenantId, event])
+}
+
+model AccBudget {
+  id          String @id @default(cuid())
+  tenantId    String
+  year        Int
+  accountCode String
+  month       Int
+  amount      Float
+  tenant      Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@unique([tenantId, year, accountCode, month])
+}
+
+model AccCostCenter {
+  id       String @id @default(cuid())
+  tenantId String
+  code     String
+  name     String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@unique([tenantId, code])
+}
+
+model AccProject {
+  id       String @id @default(cuid())
+  tenantId String
+  code     String
+  name     String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@unique([tenantId, code])
+}
+
+model AccTaxCalendar {
+  id       String   @id @default(cuid())
+  tenantId String
+  kind     String
+  year     Int
+  month    Int
+  dueDate  DateTime
+  filed    Boolean  @default(false)
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@index([tenantId, dueDate])
+}
+
+model AccSetting {
+  id                 String  @id @default(cuid())
+  tenantId           String  @unique
+  currentYear        Int     @default(2026)
+  locale             String  @default("tr-TR")
+  allowedIps         String  @default("")
+  requireApproval    Boolean @default(false)
+  approvalThreshold  Float   @default(0)
+  archiveYears       Int     @default(10)
+  gibIntegrator      String  @default("")
+  tenant             Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model AccInbox {
+  id          String   @id @default(cuid())
+  tenantId    String
+  title       String
+  body        String   @default("")
+  fileUrl     String   @default("")
+  status      String   @default("OPEN")
+  fromRole    String   @default("CUSTOMER")
+  createdAt   DateTime @default(now())
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model AccEdefter {
+  id          String   @id @default(cuid())
+  tenantId    String
+  periodYear  Int
+  periodMonth Int
+  kind        String
+  xbrl        String   @default("")
+  beratHash   String   @default("")
+  status      String   @default("DRAFT")
+  createdAt   DateTime @default(now())
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@unique([tenantId, periodYear, periodMonth, kind])
 }
