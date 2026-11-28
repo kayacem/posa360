@@ -42,7 +42,18 @@ export async function POST(request: NextRequest) {
     const shippingCostInput = Number(body.shippingCost)
     const couponCode = String(body.couponCode || '').trim().toUpperCase()
 
-    const resolved = []
+    const resolved: Array<{
+      productId: string
+      variantId: string | null
+      productName: string
+      variantName: string | null
+      sku: string | null
+      price: number
+      quantity: number
+      total: number
+      imageUrl: string | null
+      snapshot: Record<string, unknown>
+    }> = []
     for (const item of cartItems) {
       if (!item.productId) continue
       const product = await prisma.product.findFirst({
