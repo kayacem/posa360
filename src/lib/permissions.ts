@@ -1,14 +1,21 @@
 import { auth } from '@/lib/next-auth'
 import prisma from '@/lib/db'
 
-export type StaffPermission = 'orders' | 'products' | 'settings' | 'staff'
+export type StaffPermission = 'orders' | 'products' | 'settings' | 'staff' | 'warehouse' | 'accounting'
 
 export const ALL_STAFF_PERMISSIONS: StaffPermission[] = [
   'orders',
   'products',
   'settings',
   'staff',
+  'warehouse',
+  'accounting',
 ]
+
+export const ROLE_PRESETS: Record<string, StaffPermission[]> = {
+  depo: ['warehouse', 'orders', 'products'],
+  muhasebe: ['accounting', 'orders'],
+}
 
 export async function requireTenantPermission(
   permission: StaffPermission

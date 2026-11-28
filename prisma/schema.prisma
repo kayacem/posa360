@@ -19,6 +19,7 @@ enum UserRole {
   TENANT_OWNER
   TENANT_ADMIN
   TENANT_STAFF
+  CUSTOMER
 }
 
 enum OrderStatus {
@@ -78,6 +79,7 @@ model Tenant {
   contactEmail  String?
   address       String?
   taxNumber     String?
+  mersisNumber  String?
   
   monthlyFee    Float    @default(0)
   lastPaymentDate DateTime?
@@ -127,6 +129,12 @@ model Tenant {
   returns       Return[]
   tenantPayments TenantPayment[]
   merchantRecords MerchantRecord[]
+  stockMovements  StockMovement[]
+  contentBlocks   ContentBlock[]
+  analyticsSettings AnalyticsSetting[]
+  notificationSettings NotificationSetting[]
+  invoiceSettings InvoiceSetting[]
+  marketplaceConnections MarketplaceConnection[]
 }
 
 /// SaaS pricing plans (editable in super admin). Prices are placeholders until owner sets live rates.
@@ -171,6 +179,8 @@ model User {
   password      String
   name          String
   role          UserRole
+  twoFactorEnabled Boolean @default(false)
+  twoFactorSecret  String?
   
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -314,6 +324,8 @@ model Product {
   metaTitle       String?
   metaDescription String?
   metaKeywords    String?
+  searchText      String @default("")
+  attributes      String @default("{}")
   
   brandId       String?
   
@@ -332,6 +344,7 @@ model Product {
   @@unique([tenantId, slug])
   @@index([tenantId])
   @@index([tenantId, isActive])
+  @@index([tenantId, searchText])
 }
 
 model ProductImage {
@@ -417,6 +430,9 @@ model Order {
   
   status        OrderStatus @default(PENDING)
   paymentStatus PaymentStatus @default(PENDING)
+  paymentMethod String?
+  isGuest       Boolean  @default(true)
+  stockReserved Boolean  @default(false)
   
   subtotal      Float
   shippingCost  Float    @default(0)
@@ -430,6 +446,8 @@ model Order {
   
   shippingAddress  String
   billingAddress   String?
+  snapshot         String @default("{}")
+  legalConsents    String @default("{}")
   
   customerNote     String?
   staffNote        String?
@@ -801,4 +819,93 @@ model AuditLog {
   
   @@index([tenantId])
   @@index([userId])
+}
+
+model StockMovement {
+  id          String   @id @default(cuid())
+  tenantId    String
+  productId   String
+  variantId   String?
+  quantity    Int
+  kind        String
+  note        String?
+  orderId     String?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, productId])
+  @@index([orderId])
+}
+
+model ContentBlock {
+  id          String   @id @default(cuid())
+  tenantId    String
+  kind        String
+  title       String
+  body        String   @default("")
+  imageUrl    String?
+  href        String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, kind])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
+
+model AnalyticsSetting {
+  id          String   @id @default(cuid())
+  tenantId    String
+  ga4Id       String?
+  metaPixelId String?
+  merchantFeed Boolean @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@unique([tenantId])
+}
+
+model NotificationSetting {
+  id          String   @id @default(cuid())
+  tenantId    String
+  provider    String
+  isActive    Boolean  @default(false)
+  credentials String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@unique([tenantId, provider])
+}
+
+model InvoiceSetting {
+  id          String   @id @default(cuid())
+  tenantId    String
+  provider    String
+  isActive    Boolean  @default(false)
+  credentials String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@unique([tenantId, provider])
+}
+
+model MarketplaceConnection {
+  id          String   @id @default(cuid())
+  tenantId    String
+  channel     String
+  isActive    Boolean  @default(false)
+  credentials String   @default("{}")
+  lastSyncAt  DateTime?
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@unique([tenantId, channel])
 }

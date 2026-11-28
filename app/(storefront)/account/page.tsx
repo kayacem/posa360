@@ -13,19 +13,36 @@ export default async function AccountPage() {
     <div className="container mx-auto max-w-3xl px-4 py-12">
       <h1 className="text-3xl font-bold">Hesabım</h1>
       {!session ? (
-        <p className="mt-6 text-gray-700">
-          Siparişlerini görmek için{' '}
-          <Link href="/login" className="font-semibold text-[#5540d7]">giriş yap</Link>.
-        </p>
+        <div className="mt-6 space-y-3 text-gray-700">
+          <p>
+            <Link href="/login" className="font-semibold text-[#5540d7]">
+              Giriş yap
+            </Link>{' '}
+            veya{' '}
+            <Link href="/account/register" className="font-semibold text-[#5540d7]">
+              üye ol
+            </Link>
+            . Misafir siparişini <Link href="/track" className="underline">takip</Link> sayfasından sorgulayabilirsin.
+          </p>
+          <p className="text-sm">
+            <Link href="/account/sifre-sifirla" className="underline">
+              Şifremi unuttum
+            </Link>
+          </p>
+        </div>
       ) : (
         <ul className="mt-6 divide-y rounded-2xl border bg-white">
           {[
             ['/account/orders', 'Siparişlerim'],
-            ['/account/addresses', 'Adreslerim'],
+            ['/account/addresses', 'Adres defteri'],
             ['/account/favorites', 'Favorilerim'],
+            ['/track', 'Sipariş takip'],
+            ['/account/sifre-sifirla', 'Şifre sıfırla'],
           ].map(([href, label]) => (
             <li key={href}>
-              <Link href={href} className="block px-4 py-3 text-sm font-medium hover:bg-gray-50">{label}</Link>
+              <Link href={href} className="block px-4 py-3 text-sm font-medium hover:bg-gray-50">
+                {label}
+              </Link>
             </li>
           ))}
         </ul>

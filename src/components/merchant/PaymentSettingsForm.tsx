@@ -12,6 +12,10 @@ interface PaymentProvider {
   merchantId?: string
   merchantKey?: string
   merchantSalt?: string
+  clientCode?: string
+  clientUsername?: string
+  clientPassword?: string
+  guid?: string
   isTestMode: boolean
 }
 
@@ -33,6 +37,17 @@ const PAYMENT_METHODS = [
       { name: 'merchantId', label: 'Merchant ID', type: 'text' },
       { name: 'merchantKey', label: 'Merchant Key', type: 'password' },
       { name: 'merchantSalt', label: 'Merchant Salt', type: 'password' },
+    ],
+  },
+  {
+    id: 'param',
+    name: 'Param',
+    description: 'Param sanal POS (3D Secure). Kart verisi bu sunucuda tutulmaz.',
+    fields: [
+      { name: 'clientCode', label: 'Client Code', type: 'text' },
+      { name: 'clientUsername', label: 'Kullanıcı', type: 'text' },
+      { name: 'clientPassword', label: 'Şifre', type: 'password' },
+      { name: 'guid', label: 'GUID', type: 'text' },
     ],
   },
   {
@@ -65,6 +80,10 @@ export function PaymentSettingsForm({ settings }: { settings: Record<string, any
         merchantId: existing?.merchantId || '',
         merchantKey: existing?.merchantKey || '',
         merchantSalt: existing?.merchantSalt || '',
+        clientCode: existing?.clientCode || '',
+        clientUsername: existing?.clientUsername || '',
+        clientPassword: existing?.clientPassword || '',
+        guid: existing?.guid || '',
         isTestMode: existing?.isTestMode ?? true,
       }
       return acc

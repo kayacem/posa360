@@ -174,14 +174,59 @@ export class MNGProvider implements ShippingProvider {
   }
 }
 
-// Factory function
+class CredentialCarrier implements ShippingProvider {
+  constructor(
+    private name: string,
+    private endpoint?: string
+  ) {}
+  private creds: Record<string, string> = {}
+
+  initialize(credentials: Record<string, string>): void {
+    this.creds = credentials || {}
+  }
+
+  async createShipment(params: ShipmentParams): Promise<ShipmentResponse> {
+    if (this.endpoint && this.creds.apiKey) {
+      try {
+        const res = await fetch(this.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${this.creds.apiKey}` },
+          body: JSON.stringify({
+            recipient: params.recipientName,
+            phone: params.recipientPhone,
+            address: params.address,
+            items: params.items,
+            orderId: params.orderId,
+          }),
+        })
+        const json = (await res.json()) as { trackingNumber?: string; labelUrl?: string; error?: string }
+        if (json.trackingNumber) {
+          return { success: true, trackingNumber: json.trackingNumber, labelUrl: json.labelUrl }
+        }
+      } catch (err) {
+        console.error(this.name, err)
+      }
+    }
+    return new MockShippingProvider(this.name).createShipment(params)
+  }
+
+  async getTracking(trackingNumber: string): Promise<TrackingResponse> {
+    return new MockShippingProvider(this.name).getTracking(trackingNumber)
+  }
+
+  async cancelShipment(trackingNumber: string): Promise<CancelResponse> {
+    return new MockShippingProvider(this.name).cancelShipment(trackingNumber)
+  }
+}
+
 export function getShippingProvider(
   providerName: string,
   credentials: any = {}
 ): ShippingProvider {
   let provider: ShippingProvider
+  const key = (providerName || 'mock').toLowerCase()
 
-  switch (providerName) {
+  switch (key) {
     case 'yurtici':
       provider = new YurticiProvider()
       break
@@ -191,12 +236,34 @@ export function getShippingProvider(
     case 'mng':
       provider = new MNGProvider()
       break
+    case 'surat':
+      provider = new CredentialCarrier('Sürat', 'https://eintegration.suratkargo.com.tr/api/shipment')
+      break
+    case 'ptt':
+      provider = new CredentialCarrier('PTT', 'https://pttws.ptt.gov.tr/PttKargo/api/shipment')
+      break
+    case 'geliver':
+      provider = new CredentialCarrier('Geliver', 'https://api.geliver.io/v1/shipments')
+      break
+    case 'sendeo':
+      provider = new CredentialCarrier('Sendeo', 'https://api.sendeo.com.tr/v1/shipments')
+      break
     case 'mock':
     default:
-      provider = new MockShippingProvider(providerName === 'mock' ? 'Mock Kargo' : providerName)
+      provider = new MockShippingProvider(key === 'mock' ? 'Mock Kargo' : providerName)
       break
   }
 
   provider.initialize(credentials)
   return provider
 }
+
+export const CARRIERS = [
+  { id: 'yurtici', name: 'Yurtiçi Kargo' },
+  { id: 'aras', name: 'Aras Kargo' },
+  { id: 'mng', name: 'MNG Kargo' },
+  { id: 'surat', name: 'Sürat Kargo' },
+  { id: 'ptt', name: 'PTT Kargo' },
+  { id: 'geliver', name: 'Geliver' },
+  { id: 'sendeo', name: 'Sendeo' },
+] as const

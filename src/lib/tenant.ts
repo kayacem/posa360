@@ -7,6 +7,14 @@ export type TenantContext = {
   name: string
   customDomain: string | null
   type: 'super-admin' | 'merchant-admin' | 'storefront'
+  seller: {
+    companyName: string | null
+    address: string | null
+    taxNumber: string | null
+    mersisNumber: string | null
+    contactEmail: string | null
+    contactPhone: string | null
+  }
   settings: {
     currency: string
     locale: string
@@ -29,6 +37,14 @@ export async function getTenantContext(): Promise<TenantContext | null> {
       name: 'POSA360 Super Admin',
       customDomain: null,
       type: 'super-admin',
+      seller: {
+        companyName: 'POSA360',
+        address: null,
+        taxNumber: null,
+        mersisNumber: null,
+        contactEmail: null,
+        contactPhone: null,
+      },
     settings: {
       currency: 'TRY',
       locale: 'tr-TR',
@@ -65,6 +81,14 @@ export async function getTenantContext(): Promise<TenantContext | null> {
     name: tenant.name,
     customDomain: tenant.customDomain,
     type: (tenantType as 'merchant-admin' | 'storefront') || 'storefront',
+    seller: {
+      companyName: tenant.companyName,
+      address: tenant.address,
+      taxNumber: tenant.taxNumber,
+      mersisNumber: tenant.mersisNumber,
+      contactEmail: tenant.contactEmail,
+      contactPhone: tenant.contactPhone,
+    },
     settings: {
       currency: tenant.currency,
       locale: tenant.locale,

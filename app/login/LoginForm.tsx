@@ -14,6 +14,7 @@ export function LoginForm() {
   const [error, setError] = useState('')
   const [storeHint, setStoreHint] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [totp, setTotp] = useState('')
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -24,6 +25,7 @@ export function LoginForm() {
     const result = await signIn('credentials', {
       email: email.trim().toLowerCase(),
       password,
+      totp,
       redirect: false,
     })
 
@@ -52,6 +54,8 @@ export function LoginForm() {
         return
       }
       router.push('/admin')
+    } else if (role === 'CUSTOMER') {
+      router.push('/account')
     } else {
       router.push('/')
     }
@@ -133,6 +137,21 @@ export function LoginForm() {
         </div>
       )}
 
+      <div>
+        <label htmlFor="totp" className="mb-1.5 block text-sm font-medium text-slate-700">
+          Yönetici 2FA kodu (varsa)
+        </label>
+        <input
+          id="totp"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          value={totp}
+          onChange={(e) => setTotp(e.target.value)}
+          placeholder="000000"
+          className={inputClass}
+        />
+      </div>
+
       <button
         type="submit"
         disabled={loading}
@@ -140,6 +159,22 @@ export function LoginForm() {
       >
         {loading ? 'Giriş yapılıyor…' : 'Giriş Yap'}
       </button>
+      <button
+        type="button"
+        onClick={() => signIn('google')}
+        className="flex w-full items-center justify-center rounded-xl border px-4 py-3 text-sm font-semibold"
+      >
+        Google ile giriş
+      </button>
+      <p className="text-center text-sm text-slate-500">
+        <a href="/account/register" className="underline">
+          Üye ol
+        </a>
+        {' · '}
+        <a href="/account/sifre-sifirla" className="underline">
+          Şifremi unuttum
+        </a>
+      </p>
     </form>
   )
 }

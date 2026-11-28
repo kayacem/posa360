@@ -3,6 +3,7 @@ import { auth } from '@/lib/next-auth'
 import { authConfig } from '@/lib/auth-config'
 import { getTenantContext } from '@/lib/tenant'
 import prisma from '@/lib/db'
+import { productSearchText } from '@/lib/product-search'
 
 export async function PATCH(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
@@ -30,6 +31,12 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
         brandId: data.brandId || null,
         isActive: data.isActive,
         isFeatured: data.isFeatured,
+        attributes: data.attributes ? JSON.stringify(data.attributes) : undefined,
+        searchText: productSearchText({
+          name: data.name,
+          sku: data.sku,
+          description: data.description,
+        }),
       },
     })
 

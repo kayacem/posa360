@@ -7,8 +7,8 @@ import { formatCurrency } from '@/lib/utils'
 import Link from 'next/link'
 
 export default async function FavoritesPage() {
-  const session = await await auth()
-  if (!session || session.user.role !== 'CUSTOMER') redirect('/login')
+  const session = await auth()
+  if (!session?.user?.email) redirect('/login')
 
   const tenantContext = await getTenantContext()
   if (!tenantContext) return <div>Tenant bulunamadı</div>

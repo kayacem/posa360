@@ -34,7 +34,9 @@ export const ADMIN_MODULES: AdminModule[] = [
   { href: '/admin/m/NOTIFICATION', title: 'Bildirimler', hint: 'Panel notları' },
   { href: '/admin/m/TASK', title: 'Görevler', hint: 'Yapılacak işler' },
   { href: '/admin/m/DOCUMENT', title: 'Belgeler', hint: 'Evrak kayıtları' },
-  { href: '/admin/roles', title: 'Roller', hint: 'Sahip, yönetici, personel' },
+  { href: '/admin/roles', title: 'Roller', hint: 'Sahip, yönetici, depo, muhasebe' },
+  { href: '/admin/content', title: 'İçerik', hint: 'Banner ve sayfalar' },
+  { href: '/admin/integrations', title: 'Entegrasyonlar', hint: 'Kargo, e-fatura, pazaryeri' },
 ]
 
 export const RECORD_KINDS = [

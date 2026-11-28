@@ -2,6 +2,7 @@ import { getTenantContext } from '@/lib/tenant'
 import prisma from '@/lib/db'
 import { Card } from '@/components/ui/card'
 import { formatDate } from '@/lib/utils'
+import Link from 'next/link'
 
 export default async function CustomersPage() {
   const tenantContext = await getTenantContext()
@@ -45,10 +46,10 @@ export default async function CustomersPage() {
               {customers.map((customer) => (
                 <tr key={customer.id} className="hover:bg-gray-50">
                   <td className="px-6 py-4">
-                    <div>
+                    <Link href={`/admin/customers/${customer.id}`}>
                       <div className="font-medium">{customer.firstName} {customer.lastName}</div>
                       <div className="text-sm text-gray-500">{customer.email}</div>
-                    </div>
+                    </Link>
                   </td>
                   <td className="px-6 py-4 text-sm">
                     {customer.phone}

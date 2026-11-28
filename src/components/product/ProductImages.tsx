@@ -26,7 +26,8 @@ export function ProductImages({ images }: { images: ProductImage[] }) {
         <img
           src={images[selectedIndex].url}
           alt={images[selectedIndex].altText || 'Product'}
-          className="w-full h-full object-cover"
+          className="h-full w-full object-cover"
+          loading="eager"
         />
       </div>
 
@@ -45,7 +46,8 @@ export function ProductImages({ images }: { images: ProductImage[] }) {
               <img
                 src={image.url}
                 alt={image.altText || `Thumbnail ${index + 1}`}
-                className="w-full h-full object-cover"
+                className="h-full w-full object-cover"
+                loading="lazy"
               />
             </button>
           ))}

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { OrderStatusManager } from '@/components/merchant/OrderStatusManager'
+import { ShipOrderButton } from '@/components/merchant/ShipOrderButton'
 import { parseOrderAddress } from '@/lib/order-address'
 
 export default async function OrderDetailPage({
@@ -92,6 +93,7 @@ export default async function OrderDetailPage({
             </CardHeader>
             <CardContent>
               <OrderStatusManager orderId={order.id} currentStatus={order.status} />
+              {['CONFIRMED', 'PREPARING'].includes(order.status) && <ShipOrderButton orderId={order.id} />}
             </CardContent>
           </Card>
 

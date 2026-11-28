@@ -36,6 +36,11 @@ export default async function StorefrontHome() {
     take: 24,
   })
 
+  const homeBlocks = await prisma.contentBlock.findMany({
+    where: { tenantId: tenant.id, isActive: true, kind: { in: ['banner', 'home'] } },
+    orderBy: { sortOrder: 'asc' },
+  }).catch(() => [])
+
   // Categories
   const categories = await prisma.category.findMany({
     where: {
@@ -73,6 +78,24 @@ export default async function StorefrontHome() {
           </Link>
         </div>
       </section>
+
+      {homeBlocks.length > 0 && (
+        <section className="bg-white">
+          <div className="container mx-auto grid gap-4 px-4 py-8 md:grid-cols-3">
+            {homeBlocks.map((block) => (
+              <a key={block.id} href={block.href || '/products'} className="overflow-hidden rounded-2xl border">
+                {block.imageUrl && (
+                  <img src={block.imageUrl} alt={block.title} className="h-40 w-full object-cover" loading="lazy" />
+                )}
+                <div className="p-4">
+                  <h3 className="font-semibold">{block.title}</h3>
+                  {block.body && <p className="mt-1 text-sm text-gray-600">{block.body}</p>}
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Categories */}
       {categories.length > 0 && (

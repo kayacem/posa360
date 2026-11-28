@@ -20,9 +20,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Tenant bulunamadı' }, { status: 404 })
     }
 
-    const { settings }: { settings: PaymentProvider[] } = await req.json()
+    const payload = await req.json()
+    const settings: Array<PaymentProvider & { isEnabled?: boolean; isTestMode?: boolean; clientCode?: string; clientUsername?: string; clientPassword?: string; guid?: string }> =
+      payload.settings || []
 
-    // Update or create each payment setting
     for (const setting of settings) {
       const credentials = JSON.stringify({
         apiKey: setting.apiKey,
@@ -30,7 +31,13 @@ export async function POST(req: NextRequest) {
         merchantId: setting.merchantId,
         merchantKey: setting.merchantKey,
         merchantSalt: setting.merchantSalt,
+        clientCode: setting.clientCode,
+        clientUsername: setting.clientUsername,
+        clientPassword: setting.clientPassword,
+        guid: setting.guid,
       })
+      const isActive = Boolean(setting.isActive ?? setting.isEnabled)
+      const isSandbox = Boolean(setting.isSandbox ?? setting.isTestMode ?? true)
       
       await prisma.paymentSetting.upsert({
         where: {
@@ -40,15 +47,15 @@ export async function POST(req: NextRequest) {
           },
         },
         update: {
-          isActive: setting.isActive,
-          isSandbox: setting.isSandbox,
+          isActive,
+          isSandbox,
           credentials,
         },
         create: {
           tenantId: tenantContext.id,
           provider: setting.provider,
-          isActive: setting.isActive,
-          isSandbox: setting.isSandbox,
+          isActive,
+          isSandbox,
           credentials,
         },
       })

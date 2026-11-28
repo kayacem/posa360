@@ -8,8 +8,8 @@ import { formatCurrency, formatDate } from '@/lib/utils'
 import Link from 'next/link'
 
 export default async function CustomerOrdersPage() {
-  const session = await await auth()
-  if (!session || session.user.role !== 'CUSTOMER') {
+  const session = await auth()
+  if (!session?.user?.email) {
     redirect('/login')
   }
 

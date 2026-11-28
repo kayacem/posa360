@@ -46,6 +46,7 @@ export function ProductGrid({
                     src={image.url}
                     alt={image.altText || product.name}
                     className="h-64 w-full rounded-t-lg object-cover"
+                    loading="lazy"
                   />
                 ) : (
                   <div className="flex h-64 w-full items-center justify-center rounded-t-lg bg-gray-200 text-6xl text-gray-400">

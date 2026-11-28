@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getTenantContext } from '@/lib/tenant'
 import prisma from '@/lib/db'
 import { permissionDeniedResponse, requireTenantPermission } from '@/lib/permissions'
+import { productSearchText } from '@/lib/product-search'
 
 export async function POST(req: NextRequest) {
   try {
@@ -35,6 +36,12 @@ export async function POST(req: NextRequest) {
         brandId: data.brandId || null,
         isActive: data.isActive ?? true,
         isFeatured: false,
+        attributes: data.attributes ? JSON.stringify(data.attributes) : '{}',
+        searchText: productSearchText({
+          name: data.name,
+          sku: data.sku,
+          description: data.description || '',
+        }),
       },
     })
 

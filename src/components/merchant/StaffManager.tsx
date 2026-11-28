@@ -9,6 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 const PERMS = [
   { id: 'orders', label: 'Siparişler' },
   { id: 'products', label: 'Ürünler' },
+  { id: 'warehouse', label: 'Depo / stok' },
+  { id: 'accounting', label: 'Muhasebe' },
   { id: 'settings', label: 'Ayarlar' },
   { id: 'staff', label: 'Personel' },
 ]

@@ -6,6 +6,8 @@ const ROLES = [
   { id: 'TENANT_OWNER', title: 'Sahip', body: 'Mağazanın tamamı: ürün, sipariş, ödeme, ekip ve ayarlar.' },
   { id: 'TENANT_ADMIN', title: 'Yönetici', body: 'Operasyon ve ayarlar. Sahip hesabını silmez.' },
   { id: 'TENANT_STAFF', title: 'Personel', body: 'Kendisine açılan izinler kadar: sipariş, ürün veya sadece görüntüleme.' },
+  { id: 'depo', title: 'Depo (personel preset)', body: 'Stok, depo ve sipariş hazırlama. Ekip > izin: warehouse, orders, products.' },
+  { id: 'muhasebe', title: 'Muhasebe (personel preset)', body: 'Faturalar, raporlar, tahsilat. Ekip > izin: accounting, orders.' },
 ]
 
 export default async function RolesPage() {
