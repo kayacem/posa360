@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { auth } from '@/lib/next-auth'
 import { getTenantContext } from '@/lib/tenant'
 import prisma from '@/lib/db'
-import { daysRemaining } from '@/lib/billing'
+import { subscriptionOf } from '@/lib/subscription'
 import { WorkspaceShell } from '@/components/workspace/WorkspaceShell'
 
 export default async function MerchantLayout({
@@ -25,7 +25,7 @@ export default async function MerchantLayout({
     where: { id: tenant.id },
     select: { trialEndsAt: true, nextPaymentDue: true, status: true },
   })
-  const billing = daysRemaining({
+  const sub = subscriptionOf({
     trialEndsAt: row?.trialEndsAt ?? null,
     nextPaymentDue: row?.nextPaymentDue ?? null,
     status: row?.status ?? 'ACTIVE',
@@ -37,7 +37,8 @@ export default async function MerchantLayout({
       storeSlug={tenant.slug}
       userName={session.user.name || 'Yönetici'}
       userEmail={session.user.email || ''}
-      daysLabel={billing.label}
+      daysLabel={sub.label}
+      subscription={{ state: sub.state, usable: sub.usable, daysLeft: sub.daysLeft, label: sub.label }}
     >
       {children}
     </WorkspaceShell>

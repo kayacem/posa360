@@ -98,7 +98,7 @@ test.describe('Custom domain host resolution', () => {
     await page.goto('http://localhost:43210/basvuru', { waitUntil: 'domcontentloaded' })
     await checkForErrors(page, 'basvuru page')
     const body = await page.textContent('body')
-    expect(body).toMatch(/başvur|Paket|30 gün/i)
+    expect(body).toMatch(/başvur|Paket|15 gün/i)
     expect(page.url()).toContain('/basvuru')
   })
 

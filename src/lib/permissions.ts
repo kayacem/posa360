@@ -1,5 +1,7 @@
 import { auth } from '@/lib/next-auth'
 import prisma from '@/lib/db'
+import { assertTenantUsable, SubscriptionError, subscriptionExpiredResponse } from '@/lib/subscription'
+import type { WorkspaceAppId } from '@/lib/workspace-apps'
 
 export type StaffPermission = 'orders' | 'products' | 'settings' | 'staff' | 'warehouse' | 'accounting' | 'purchase' | 'audit' | 'adisyon'
 
@@ -14,6 +16,14 @@ export const ALL_STAFF_PERMISSIONS: StaffPermission[] = [
   'audit',
   'adisyon',
 ]
+
+/** Which product a permission belongs to (for per-product package rights). */
+const PERMISSION_PRODUCT: Partial<Record<StaffPermission, WorkspaceAppId>> = {
+  warehouse: 'stok',
+  purchase: 'stok',
+  accounting: 'muhasebe',
+  adisyon: 'adisyon',
+}
 
 export const ROLE_PRESETS: Record<string, StaffPermission[]> = {
   yonetici: [...ALL_STAFF_PERMISSIONS],
@@ -50,6 +60,9 @@ export async function requireTenantPermission(
   if (!tenantMembership?.tenantId) {
     throw new Error('FORBIDDEN')
   }
+
+  // One subscription opens every product; when the trial / paid period is over, nothing works.
+  await assertTenantUsable(tenantMembership.tenantId, PERMISSION_PRODUCT[permission])
 
   // Owners/admins get all permissions
   if (role === 'TENANT_OWNER' || role === 'TENANT_ADMIN') {
@@ -88,6 +101,7 @@ export async function requireTenantPermission(
 }
 
 export function permissionDeniedResponse(error: unknown) {
+  if (error instanceof SubscriptionError) return subscriptionExpiredResponse()
   const msg = error instanceof Error ? error.message : 'ERROR'
   if (msg === 'UNAUTHORIZED') {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })

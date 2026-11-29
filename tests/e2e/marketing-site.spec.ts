@@ -53,7 +53,7 @@ test.describe('Package application', () => {
       waitUntil: 'domcontentloaded',
     })
     await page.waitForTimeout(500)
-    expect(await page.textContent('body')).toMatch(/başvur|30 gün|paket/i)
+    expect(await page.textContent('body')).toMatch(/başvur|15 gün|paket/i)
     await page.getByPlaceholder('Ad soyad').fill('Ayşe Demir')
     await page.getByPlaceholder('E-posta').fill(`ayse-${Date.now()}@example.com`)
     await page.getByPlaceholder('Telefon').fill('05535550000')

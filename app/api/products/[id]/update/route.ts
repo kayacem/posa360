@@ -1,20 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@/lib/next-auth'
-import { authConfig } from '@/lib/auth-config'
 import { getTenantContext } from '@/lib/tenant'
 import prisma from '@/lib/db'
+import { permissionDeniedResponse, requireTenantPermission } from '@/lib/permissions'
 import { productSearchText } from '@/lib/product-search'
 
 export async function PATCH(req: NextRequest, context: { params: Promise<{ id: string }> }) {
+  let ctx
   try {
-    const session = await await auth()
-    if (!session || !['TENANT_OWNER', 'TENANT_STAFF'].includes(session.user.role)) {
-      return NextResponse.json({ error: 'Yetkisiz' }, { status: 401 })
+    ctx = await requireTenantPermission('products')
+  } catch (error) {
+    return permissionDeniedResponse(error)
+  }
+  try {
+    const tenantContext = await getTenantContext()
+    if (!tenantContext || tenantContext.id !== ctx.tenantId) {
+      return NextResponse.json({ error: 'Tenant bulunamadı' }, { status: 404 })
     }
 
-    const tenantContext = await getTenantContext()
-    if (!tenantContext) {
-      return NextResponse.json({ error: 'Tenant bulunamadı' }, { status: 404 })
+    const owned = await prisma.product.findFirst({
+      where: { id: (await context.params).id, tenantId: tenantContext.id },
+      select: { id: true },
+    })
+    if (!owned) {
+      return NextResponse.json({ error: 'Ürün bulunamadı' }, { status: 404 })
     }
 
     const data = await req.json()

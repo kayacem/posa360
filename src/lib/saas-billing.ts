@@ -23,7 +23,14 @@ export async function startPaidPlan(leadId: string, method: string) {
   if (!lead) throw new Error('Başvuru yok')
   const now = new Date()
   const interval = lead.billingInterval === 'yearly' ? 'yearly' : 'monthly'
-  const ends = lead.planEndsAt && lead.paymentStatus === 'PAID' ? lead.planEndsAt : addPlanDays(now, interval)
+  // Paying during the free trial does not cut it short: the paid period starts when the trial ends.
+  const tenant = lead.tenantId
+    ? await prisma.tenant.findUnique({ where: { id: lead.tenantId }, select: { trialEndsAt: true, nextPaymentDue: true } })
+    : null
+  const startFrom = [now, tenant?.trialEndsAt, tenant?.nextPaymentDue]
+    .filter((d): d is Date => Boolean(d))
+    .reduce((a, b) => (b.getTime() > a.getTime() ? b : a))
+  const ends = lead.planEndsAt && lead.paymentStatus === 'PAID' ? lead.planEndsAt : addPlanDays(startFrom, interval)
   const updated = await prisma.lead.update({
     where: { id: leadId },
     data: {
@@ -61,4 +68,34 @@ export async function startPaidPlan(leadId: string, method: string) {
     })
   }
   return updated
+}
+
+/**
+ * Record one confirmed payment for a tenant and extend its subscription by one period.
+ * The new period starts at the latest of: now, trial end, current due date, so paying
+ * early never loses trial or paid days. Used by super admin now and by PayTR later.
+ */
+export async function extendTenantPeriod(tenantId: string, opts: { amount?: number; note?: string } = {}) {
+  const tenant = await prisma.tenant.findUnique({ where: { id: tenantId } })
+  if (!tenant) throw new Error('İşletme yok')
+  const now = new Date()
+  const interval = tenant.billingInterval === 'yearly' ? 'yearly' : 'monthly'
+  const startFrom = [now, tenant.trialEndsAt, tenant.nextPaymentDue]
+    .filter((d): d is Date => Boolean(d))
+    .reduce((a, b) => (b.getTime() > a.getTime() ? b : a))
+  const ends = addPlanDays(startFrom, interval)
+  const amount = opts.amount ?? (interval === 'yearly' ? tenant.monthlyFee * 12 : tenant.monthlyFee)
+  const period = periodLabel(startFrom)
+  await prisma.$transaction([
+    prisma.tenant.update({
+      where: { id: tenantId },
+      data: { nextPaymentDue: ends, lastPaymentDate: now, lastPaymentStatus: 'PAID' },
+    }),
+    prisma.tenantPayment.upsert({
+      where: { tenantId_period: { tenantId, period } },
+      update: { status: 'PAID', paidAt: now, amount, dueDate: ends },
+      create: { tenantId, period, amount, status: 'PAID', paidAt: now, dueDate: ends, notes: opts.note || 'Ödeme alındı' },
+    }),
+  ])
+  return { nextPaymentDue: ends }
 }

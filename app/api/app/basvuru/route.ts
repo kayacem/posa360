@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 import prisma from '@/lib/db'
 import { assertSameOrigin } from '@/lib/csrf'
-import { addPlanDays, billingAccount, startPaidPlan } from '@/lib/saas-billing'
+import { billingAccount } from '@/lib/saas-billing'
+import { trialEndsFrom } from '@/lib/subscription'
 
 export async function POST(req: NextRequest) {
   try {
@@ -16,7 +17,6 @@ export async function POST(req: NextRequest) {
     const planSlug = String(body.plan || body.planSlug || '').trim().toLowerCase()
     const billingInterval = body.billing === 'yearly' ? 'yearly' : 'monthly'
     const method = String(body.paymentMethod || 'havale').trim()
-    const paidDeclared = Boolean(body.paid)
 
     if (!name || !email || !phone) {
       return NextResponse.json({ error: 'Ad, e-posta ve telefon zorunlu' }, { status: 400 })
@@ -49,25 +49,13 @@ export async function POST(req: NextRequest) {
       },
     })
 
-    if (paidDeclared && method === 'havale') {
-      const paid = await startPaidPlan(lead.id, 'havale')
-      return NextResponse.json({
-        success: true,
-        id: paid.id,
-        paymentStatus: paid.paymentStatus,
-        planEndsAt: paid.planEndsAt,
-        paymentRef: ref,
-        amount,
-        plan: plan.slug,
-        billing: { ...account, hasIban: Boolean(account.iban) },
-      })
-    }
-
+    // A visitor saying "I paid" never activates anything: super admin confirms the
+    // transfer (or PayTR's callback will). Setup starts with a free trial.
     return NextResponse.json({
       success: true,
       id: lead.id,
       paymentStatus: lead.paymentStatus,
-      planEndsAt: addPlanDays(new Date(), billingInterval),
+      trialEndsAt: trialEndsFrom(),
       paymentRef: ref,
       amount,
       plan: plan.slug,
