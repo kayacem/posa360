@@ -1,3 +1,4 @@
+import { headers } from 'next/headers'
 import { getTenantContext } from '@/lib/tenant'
 import { PLAN_FEATURES } from '@/lib/workspace-apps'
 import { LoginForm } from './LoginForm'
@@ -14,6 +15,15 @@ export async function LoginScreen() {
   } catch {
     store = null
   }
+
+  const host = ((await headers()).get('x-forwarded-host') || (await headers()).get('host') || '')
+    .split(':')[0]
+    .toLowerCase()
+  const onApex = host === 'posa360.com' || host === 'www.posa360.com'
+  const onHub =
+    onApex || host.startsWith('eticaret.') || host.startsWith('panel.') || host === 'localhost' || host === '127.0.0.1'
+  const signupHref = onHub ? (onApex ? '/musteri/basvuru' : '/basvuru') : '/account/register'
+  const resetHref = onHub ? '/musteri/sifre-sifirla' : '/account/sifre-sifirla'
 
   return (
     <main className="min-h-screen bg-slate-50 lg:grid lg:grid-cols-2">
@@ -92,7 +102,7 @@ export async function LoginScreen() {
             <p className="mt-1 text-sm text-slate-500">Hesabına giriş yap ve kaldığın yerden devam et.</p>
 
             <div className="mt-6">
-              <LoginForm />
+              <LoginForm signupHref={signupHref} resetHref={resetHref} />
             </div>
           </div>
 

@@ -55,7 +55,13 @@ function loadGoogleScript(): Promise<void> {
   })
 }
 
-export function LoginForm() {
+export function LoginForm({
+  signupHref = '/account/register',
+  resetHref = '/account/sifre-sifirla',
+}: {
+  signupHref?: string
+  resetHref?: string
+}) {
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -66,13 +72,8 @@ export function LoginForm() {
   const [googleLoading, setGoogleLoading] = useState(false)
   const [totp, setTotp] = useState('')
   const [googleClientId, setGoogleClientId] = useState('')
-  const [signupHref, setSignupHref] = useState('/account/register')
-  const [resetHref, setResetHref] = useState('/account/sifre-sifirla')
 
   useEffect(() => {
-    const { onApex, onHub } = hubContext()
-    setSignupHref(onHub ? (onApex ? '/musteri/basvuru' : '/basvuru') : '/account/register')
-    setResetHref(onHub ? '/musteri/sifre-sifirla' : '/account/sifre-sifirla')
     fetch('/api/app/auth-public')
       .then((r) => r.json())
       .then((data) => setGoogleClientId(String(data.googleClientId || '')))
