@@ -17,6 +17,7 @@ mkdir -p "$OUT"
 
 echo "==> Copy standalone"
 cp -a .next/standalone/. "$OUT/"
+rm -f "$OUT/prisma.config.ts"
 
 echo "==> Copy static + public"
 mkdir -p "$OUT/.next"
@@ -35,6 +36,10 @@ fi
 if [[ -d node_modules/.prisma ]]; then
   rm -rf "$OUT/node_modules/.prisma"
   cp -a node_modules/.prisma "$OUT/node_modules/"
+fi
+if [[ -d node_modules/dotenv ]]; then
+  rm -rf "$OUT/node_modules/dotenv"
+  cp -a node_modules/dotenv "$OUT/node_modules/"
 fi
 
 # Self-contained Prisma CLI for `migrate deploy` on the server (copying only
