@@ -18,7 +18,7 @@ const VALUE_PROPS = [
   },
   {
     title: 'Kendi alan adın',
-    body: 'shopcem.com gibi özel domain bağla; vitrin yönlendirmeden senin domain’inde kalsın.',
+    body: 'markaniz.com gibi kendi alan adını bağla; vitrin yönlendirmeden senin domain’inde kalsın.',
   },
   {
     title: 'Sipariş · iade · kargo tek panel',
@@ -47,9 +47,9 @@ const VALUE_PROPS = [
 ]
 
 const STEPS = [
-  { n: '1', t: 'Paketini seç, öde', d: 'Siteden paketi seç; 30 günlük plan ödemeyle başlar.' },
-  { n: '2', t: 'Seni ararız', d: 'Başvurundan sonra ekibimiz arar, kurulumu panelden biz yaparız.' },
-  { n: '3', t: 'Satışa geç', d: 'Mağazan açılınca sipariş almaya başlarsın.' },
+  { n: '1', t: 'Ücretsiz başla', d: '15 gün boyunca tüm Posa ürünlerini dene. Kart bilgisi gerekmez.' },
+  { n: '2', t: 'Birlikte kuralım', d: 'Ekibimiz arar; mağazanı, ödeme ve kargo ayarlarını birlikte kurarız.' },
+  { n: '3', t: 'Paketini seç, devam et', d: 'Deneme bitince PayTR ile kartla öde, kaldığın yerden satışa devam et.' },
 ]
 
 const FAQ = [
@@ -59,7 +59,11 @@ const FAQ = [
   },
   {
     q: 'Deneme sürümü var mı?',
-    a: 'Hayır. Paketi seçip ödemeyi yaptığınızda 30 günlük plan başlar. Kurulumu biz panelden yaparız.',
+    a: 'Evet. 15 gün ücretsiz deneyebilirsiniz; kart bilgisi istenmez ve deneme sonunda otomatik ücret alınmaz. Devam etmek için paketinizi seçip PayTR ile kartla ödersiniz.',
+  },
+  {
+    q: 'Paket hangi ürünleri kapsıyor?',
+    a: 'Her paket tüm Posa ürünlerini açar: e-ticaret, adisyon, QR menü, randevu, konaklama, iş yönetimi ve ajans paneli. Paketler yalnızca ürün, personel ve kullanım limitleriyle ayrılır.',
   },
   {
     q: 'Hangi ödemeleri destekliyorsunuz?',
@@ -74,6 +78,9 @@ export default async function MarketingHomePage() {
   })
   const kayit = 'https://posa360.com/?paketler=1#paketler'
   const highlighted = plans.find((p) => p.highlighted) || plans[1] || plans[0]
+  const heroHref = highlighted
+    ? `https://posa360.com/?paketler=1&plan=${encodeURIComponent(highlighted.slug)}#paketler`
+    : kayit
 
   return (
     <MarketingShell active="home">
@@ -89,14 +96,14 @@ export default async function MarketingHomePage() {
               Kendi alan adınla e-ticaret. Operasyon tek panelde.
             </h1>
             <p className="mt-5 max-w-xl text-lg text-slate-600">
-              Mağaza aç, domain bağla, sipariş–iade–kargoyu aynı yerden yönet. Paketi seç, 30 günlük planı başlat.
+              Mağaza aç, domain bağla, sipariş–iade–kargoyu aynı yerden yönet. Tüm Posa ürünleri tek pakette; 15 gün ücretsiz dene, kart gerekmez.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
-                href={highlighted ? `${kayit}?plan=${highlighted.slug}` : kayit}
+                href={heroHref}
                 className="rounded-full bg-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-900/20 transition hover:bg-teal-800"
               >
-                Paket seç, 30 günü başlat
+                15 gün ücretsiz dene
               </a>
               <Link
                 href="/paketler"
@@ -112,11 +119,11 @@ export default async function MarketingHomePage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src="/marketing/panel-dashboard-real.png"
-                alt="POSA360 merchant dashboard"
+                alt="POSA360 mağaza paneli"
                 className="relative w-full rounded-2xl border border-slate-200 shadow-2xl shadow-teal-900/15"
               />
             ) : (
-              <PanelMock title="Merchant Dashboard" variant="dashboard" />
+              <PanelMock title="Mağaza paneli" variant="dashboard" />
             )}
           </div>
         </div>
@@ -145,7 +152,7 @@ export default async function MarketingHomePage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 className="text-3xl font-bold tracking-tight">Gerçek panel. Gerçek iş akışı.</h2>
           <p className="mt-3 max-w-2xl text-slate-400">
-            Dashboard cirosu, sipariş durumları ve tema ayarları — mercahnt panelinin göründüğü gibi.
+            Ciro, sipariş durumları ve tema ayarları; mağaza panelinin göründüğü gibi.
           </p>
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
             <PanelMock title="Dashboard" variant="dashboard" />
@@ -191,15 +198,15 @@ export default async function MarketingHomePage() {
       {/* CTA */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <div className="rounded-[2rem] bg-gradient-to-br from-teal-800 to-teal-600 px-8 py-14 text-center text-white shadow-xl shadow-teal-900/25">
-          <h2 className="text-3xl font-bold tracking-tight">Paketi seç, 30 günü başlat.</h2>
+          <h2 className="text-3xl font-bold tracking-tight">15 gün ücretsiz dene.</h2>
           <p className="mx-auto mt-3 max-w-xl text-teal-50">
-            Ödeme sonrası sizi ararız; kurulumu panelden biz yaparız.
+            Kart gerekmez. Kurulumda ekibimiz yanında; deneme bitince PayTR ile öde, devam et.
           </p>
           <a
             href={kayit}
             className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-semibold text-teal-900 transition hover:bg-teal-50"
           >
-            Başvur ve öde
+            Ücretsiz başla
           </a>
         </div>
       </section>

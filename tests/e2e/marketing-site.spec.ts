@@ -38,7 +38,10 @@ test.describe('Marketing site', () => {
   test('legal pages load', async ({ page }) => {
     for (const path of ['/kvkk', '/gizlilik', '/mesafeli-satis']) {
       await page.goto(`http://localhost:43210${path}`, { waitUntil: 'domcontentloaded' })
-      expect(await page.textContent('body')).toMatch(/POSA360|yer tutucu|KVKK|Gizlilik|Mesafeli/i)
+      const body = (await page.textContent('body')) || ''
+      expect(body).toMatch(/POSA360|KVKK|Gizlilik|Mesafeli/i)
+      expect(body).toContain('CEKA DIŞ TİCARET')
+      expect(body).not.toMatch(/yer tutucu/i)
     }
   })
 })

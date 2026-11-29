@@ -50,7 +50,7 @@ export function MarketingShell({
               href={kayit}
               className="rounded-full bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
             >
-              Paket seç
+              Ücretsiz dene
             </Link>
           </div>
         </div>
