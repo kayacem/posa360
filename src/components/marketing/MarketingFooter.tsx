@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { COMPANY } from './company'
 
 export function MarketingFooter({ kayitUrl }: { kayitUrl: string }) {
   return (
@@ -69,7 +70,7 @@ export function MarketingFooter({ kayitUrl }: { kayitUrl: string }) {
             </li>
             <li>
               <Link href="/gizlilik" className="hover:text-white">
-                Gizlilik
+                Gizlilik ve Çerezler
               </Link>
             </li>
             <li>
@@ -81,7 +82,7 @@ export function MarketingFooter({ kayitUrl }: { kayitUrl: string }) {
         </div>
       </div>
       <div className="border-t border-white/10 py-4 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} POSA360. Tüm hakları saklıdır.
+        © {new Date().getFullYear()} POSA360 · {COMPANY.legalName}
       </div>
     </footer>
   )

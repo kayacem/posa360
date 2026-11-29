@@ -7,25 +7,29 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Paketler ve Fiyatlar',
-  description: 'POSA360 e-ticaret paketleri — Başlangıç, Profesyonel ve Kurumsal. Aylık veya yıllık faturalama.',
+  description: 'POSA360 paketleri: Başlangıç, Profesyonel ve Kurumsal. Her paket tüm Posa ürünlerini açar, 15 gün ücretsiz deneme.',
 }
 
 const FAQ = [
+  {
+    q: 'Paket hangi ürünleri kapsıyor?',
+    a: 'Her paket tüm Posa ürünlerini açar: e-ticaret, adisyon, QR menü, randevu, konaklama, iş yönetimi ve ajans paneli. Paketler yalnızca ürün, personel ve kullanım limitleriyle ayrılır.',
+  },
+  {
+    q: 'Deneme var mı?',
+    a: 'Evet. 15 gün ücretsiz deneyebilirsiniz; kart bilgisi istenmez ve deneme sonunda otomatik ücret alınmaz.',
+  },
+  {
+    q: 'Ödeme nasıl alınır?',
+    a: 'Kredi veya banka kartıyla PayTR altyapısı üzerinden. Kart bilgileriniz bizde saklanmaz.',
+  },
   {
     q: 'Yıllık ödemede ne kadar kazanırım?',
     a: 'Yıllık planda yaklaşık %20 indirim uygulanır; tutar peşin tahsil edilir.',
   },
   {
     q: 'Paket sonradan yükseltilebilir mi?',
-    a: 'Evet. Super admin veya destek üzerinden plan değişikliği yapılabilir; limitler yeni plana göre güncellenir.',
-  },
-  {
-    q: 'Deneme var mı?',
-    a: 'Hayır. Ödeme ile 30 günlük plan başlar. Kurulumu panelden ekibimiz yapar.',
-  },
-  {
-    q: 'Fiyatlar kesin mi?',
-    a: 'Şu anki tutarlar yer tutucudur; canlı fiyatlar duyurulunca panelden güncellenir.',
+    a: 'Evet. Destek ekibimize yazmanız yeterli; limitler yeni pakete göre hemen güncellenir.',
   },
 ]
 
@@ -47,7 +51,16 @@ export default async function PaketlerPage() {
     maxStaff: p.maxStaff,
   }))
 
-  const allFeatures = Array.from(new Set(plans.flatMap((p) => p.features)))
+  // Higher plans include everything in lower ones; seed data lists only the
+  // additions plus a summary line ("X’deki her şey"), so accumulate in order.
+  const isSummary = (f: string) => /deki her şey|daki her şey/i.test(f)
+  const cumulative = new Map<string, Set<string>>()
+  const acc = new Set<string>()
+  for (const p of plans) {
+    for (const f of p.features) if (!isSummary(f)) acc.add(f)
+    cumulative.set(p.slug, new Set(acc))
+  }
+  const allFeatures = Array.from(acc)
 
   return (
     <MarketingShell active="paketler">
@@ -55,10 +68,8 @@ export default async function PaketlerPage() {
         <div className="mx-auto max-w-2xl text-center">
           <h1 className="text-4xl font-bold tracking-tight text-slate-900">Paketler</h1>
           <p className="mt-3 text-slate-600">
-            İhtiyacına göre ölçeklen. Ödeme ile 30 günlük plan başlar; kurulumu biz yaparız.
-          </p>
-          <p className="mt-2 text-xs text-amber-800/80">
-            Fiyatlar yer tutucudur — nihai tutarlar sahibi tarafından belirlenecektir.
+            Her paket tüm Posa ürünlerini açar; paketler yalnızca limitlerle ayrılır. 15 gün ücretsiz dene,
+            kart gerekmez. Devam etmek için PayTR ile kartla öde.
           </p>
         </div>
 
@@ -96,12 +107,22 @@ export default async function PaketlerPage() {
                   </td>
                 ))}
               </tr>
+              <tr className="border-b border-slate-100">
+                <td className="px-4 py-3 text-slate-600">
+                  Tüm Posa ürünleri (e-ticaret, adisyon, QR menü, randevu, konaklama, yönet, ajans)
+                </td>
+                {plans.map((p) => (
+                  <td key={p.slug} className="px-4 py-3">
+                    <span className="text-teal-700">✓</span>
+                  </td>
+                ))}
+              </tr>
               {allFeatures.map((feat) => (
                 <tr key={feat} className="border-b border-slate-100">
                   <td className="px-4 py-3 text-slate-600">{feat}</td>
                   {plans.map((p) => (
                     <td key={p.slug} className="px-4 py-3">
-                      {p.features.includes(feat) ? (
+                      {cumulative.get(p.slug)?.has(feat) ? (
                         <span className="text-teal-700">✓</span>
                       ) : (
                         <span className="text-slate-300">—</span>
