@@ -1,16 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@/lib/next-auth'
-import { authConfig } from '@/lib/auth-config'
 import { getTenantContext } from '@/lib/tenant'
 import prisma from '@/lib/db'
+import { permissionDeniedResponse, requireTenantPermission } from '@/lib/permissions'
 
 export async function POST(req: NextRequest, context: { params: Promise<{ id: string }> }) {
+  let ctx
   try {
-    const session = await await auth()
-    if (!session) return NextResponse.json({ error: 'Yetkisiz' }, { status: 401 })
-
+    ctx = await requireTenantPermission('orders')
+  } catch (error) {
+    return permissionDeniedResponse(error)
+  }
+  try {
     const tenantContext = await getTenantContext()
-    if (!tenantContext) return NextResponse.json({ error: 'Tenant bulunamadı' }, { status: 404 })
+    if (!tenantContext || tenantContext.id !== ctx.tenantId) {
+      return NextResponse.json({ error: 'Tenant bulunamadı' }, { status: 404 })
+    }
 
     const body = await req.json()
     const { action } = body

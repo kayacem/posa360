@@ -26,8 +26,28 @@ export function TenantActions({ tenantId, currentStatus }: { tenantId: string; c
     }
   }
 
+  async function extend() {
+    if (!confirm('Ödeme alındı olarak kaydedilip paket bir dönem (30 gün / 1 yıl) uzatılsın mı?')) return
+    setLoading(true)
+    try {
+      await fetch(`/api/super-admin/tenants/${tenantId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'extend' }),
+      })
+      router.refresh()
+    } catch (error) {
+      console.error(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <div className="flex gap-2">
+      <Button size="sm" variant="outline" onClick={extend} disabled={loading}>
+        Ödeme alındı: +1 dönem
+      </Button>
       {currentStatus === 'ACTIVE' && (
         <Button size="sm" variant="destructive" onClick={() => handleAction('suspend')} disabled={loading}>
           Askıya Al

@@ -57,8 +57,6 @@ export async function PATCH(req: NextRequest) {
     const plan = await prisma.plan.findFirst({ where: { slug, isActive: true } })
     if (!plan) return NextResponse.json({ error: 'Plan bulunamadı' }, { status: 400 })
     const billing = body.billing === 'yearly' ? 'yearly' : 'monthly'
-    const due = new Date()
-    due.setDate(due.getDate() + (billing === 'yearly' ? 365 : 30))
     const limits = PLAN_LIMITS[plan.slug] || {
       maxProducts: plan.maxProducts,
       maxOrders: plan.maxOrders,
@@ -67,18 +65,17 @@ export async function PATCH(req: NextRequest) {
     await prisma.tenant.update({
       where: { id: tenant.id },
       data: {
+        // Changing package never extends the trial or paid period and never reactivates
+        // a suspended account: only a confirmed payment moves nextPaymentDue.
         plan: plan.slug,
-        status: 'ACTIVE',
         billingInterval: billing,
         monthlyFee: billing === 'yearly' ? plan.yearlyPrice / 12 : plan.monthlyPrice,
         maxProducts: limits.maxProducts,
         maxOrders: limits.maxOrders,
         maxStaff: limits.maxStaff,
-        nextPaymentDue: due,
-        lastPaymentStatus: 'PENDING',
       },
     })
-    return NextResponse.json({ success: true, plan: plan.slug, nextPaymentDue: due })
+    return NextResponse.json({ success: true, plan: plan.slug })
   }
 
   return NextResponse.json({ error: 'Geçersiz işlem' }, { status: 400 })

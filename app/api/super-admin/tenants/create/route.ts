@@ -5,7 +5,8 @@ import prisma from '@/lib/db'
 import { hashPassword } from '@/lib/auth'
 import { RESERVED_SIGNUP_SLUGS } from '@/lib/platform'
 import { ALL_STAFF_PERMISSIONS } from '@/lib/permissions'
-import { addPlanDays, periodLabel } from '@/lib/saas-billing'
+import { periodLabel } from '@/lib/saas-billing'
+import { trialEndsFrom } from '@/lib/subscription'
 
 function slugify(value: string) {
   return value
@@ -60,7 +61,10 @@ export async function POST(req: NextRequest) {
     const now = new Date()
     const interval = (lead?.billingInterval === 'yearly' ? 'yearly' : 'monthly') as 'monthly' | 'yearly'
     const paid = lead?.paymentStatus === 'PAID'
-    const nextPaymentDue = paid && lead?.planEndsAt ? lead.planEndsAt : addPlanDays(now, interval)
+    // Paid application → its paid period. Otherwise every new business starts with the
+    // free trial (all products open) and pays before it ends.
+    const nextPaymentDue = paid && lead?.planEndsAt ? lead.planEndsAt : null
+    const trialEndsAt = nextPaymentDue ? null : trialEndsFrom(now)
     const monthlyFee = interval === 'yearly' ? plan.yearlyPrice / 12 : plan.monthlyPrice
     const hashed = await hashPassword(password)
 
@@ -81,7 +85,7 @@ export async function POST(req: NextRequest) {
           maxProducts: plan.maxProducts,
           maxOrders: plan.maxOrders,
           maxStaff: plan.maxStaff,
-          trialEndsAt: null,
+          trialEndsAt,
           billingInterval: interval,
           nextPaymentDue,
           lastPaymentDate: paid ? lead?.paidAt || now : null,
@@ -114,7 +118,7 @@ export async function POST(req: NextRequest) {
             amount: lead?.amount || monthlyFee,
             status: 'PAID',
             paidAt: lead?.paidAt || now,
-            dueDate: nextPaymentDue,
+            dueDate: nextPaymentDue || now,
             notes: 'Başvuru ödemesi',
           },
         })
@@ -137,6 +141,7 @@ export async function POST(req: NextRequest) {
       email,
       password,
       nextPaymentDue,
+      trialEndsAt,
     })
   } catch (error) {
     console.error('tenant create', error)
