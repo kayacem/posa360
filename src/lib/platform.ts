@@ -35,6 +35,7 @@ export const RESERVED_SIGNUP_SLUGS = new Set([
   'login',
   'kayit',
   'basvuru',
+  'musteri',
   'super-admin',
   'platform',
   'marketing',
@@ -63,6 +64,24 @@ export function hubHost(platformHost = dnsPlatformHost()): string {
     return platformHost
   }
   return `${HUB_SUBDOMAIN}.${platformHost}`
+}
+
+/** Merchant / staff login on the apex host (not eticaret.*). */
+export function merchantLoginPath(): string {
+  return '/musteri/login'
+}
+
+export function merchantLoginUrl(platformHost = PLATFORM_HOST): string {
+  if (!platformHost || platformHost === 'localhost' || platformHost.startsWith('127.')) {
+    return '/login'
+  }
+  return `https://${dnsPlatformHost()}${merchantLoginPath()}`
+}
+
+export function isApexPlatformHost(host: string): boolean {
+  const h = host.split(':')[0].toLowerCase()
+  const dnsHost = dnsPlatformHost()
+  return h === dnsHost || h === `www.${dnsHost}`
 }
 
 export function publicAppOrigin(): string {

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { RESERVED_SUBDOMAINS, RESERVED_SIGNUP_SLUGS, hubHost } from '../../src/lib/platform'
+import {
+  RESERVED_SUBDOMAINS,
+  RESERVED_SIGNUP_SLUGS,
+  hubHost,
+  merchantLoginUrl,
+} from '../../src/lib/platform'
 
 describe('platform reserved slugs', () => {
   it('reserves product and platform subdomains', () => {
@@ -29,5 +34,14 @@ describe('platform reserved slugs', () => {
 
   it('builds hub host under platform domain', () => {
     expect(hubHost('posa360.com')).toBe('eticaret.posa360.com')
+  })
+
+  it('blocks musteri as a store slug', () => {
+    expect(RESERVED_SIGNUP_SLUGS.has('musteri')).toBe(true)
+  })
+
+  it('points merchant login at the apex /musteri/login path', () => {
+    expect(merchantLoginUrl('posa360.com')).toBe('https://posa360.com/musteri/login')
+    expect(merchantLoginUrl('localhost')).toBe('/login')
   })
 })

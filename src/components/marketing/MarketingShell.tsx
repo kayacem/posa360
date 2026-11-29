@@ -1,7 +1,8 @@
 import Link from 'next/link'
+import { merchantLoginUrl } from '@/lib/platform'
 import { MarketingFooter } from './MarketingFooter'
 
-/** Same-origin hub (eticaret.*): relative kayit/login. */
+/** Signup stays on the hub; merchant login is posa360.com/musteri/login. */
 export function MarketingShell({
   children,
   active,
@@ -10,7 +11,7 @@ export function MarketingShell({
   active?: 'home' | 'paketler' | 'iletisim'
 }) {
   const kayit = '/basvuru'
-  const giris = '/login'
+  const giris = merchantLoginUrl()
 
   const linkClass = (key: string) =>
     `text-sm font-medium transition ${

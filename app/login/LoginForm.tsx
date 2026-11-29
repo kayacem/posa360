@@ -40,7 +40,12 @@ export function LoginForm() {
     const role: string | undefined = session?.user?.role
     const tenants: SessionTenant[] = session?.user?.tenants || []
     const host = window.location.hostname
-    const onHub = host.startsWith('eticaret.') || host.startsWith('panel.') || host === 'localhost'
+    const onApex = host === 'posa360.com' || host === 'www.posa360.com'
+    const onHub =
+      host.startsWith('eticaret.') ||
+      host.startsWith('panel.') ||
+      host === 'localhost' ||
+      onApex
 
     if (role === 'SUPER_ADMIN') {
       router.push('/super-admin')

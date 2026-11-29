@@ -6,6 +6,7 @@ import {
   RESERVED_SUBDOMAINS,
   dnsPlatformHost,
   platformSubdomain,
+  isApexPlatformHost,
 } from '@/lib/platform'
 
 function hostWithoutPort(hostname: string): string {
@@ -42,6 +43,25 @@ const MARKETING_PATHS = new Set([
   '/mesafeli-satis',
 ])
 
+/** Apex posa360.com only serves merchant login (+ auth/super-admin needed after sign-in). */
+function isApexMusteriPath(path: string): boolean {
+  return (
+    path === '/musteri' ||
+    path.startsWith('/musteri/') ||
+    path === '/super-admin' ||
+    path.startsWith('/super-admin/') ||
+    path.startsWith('/api/auth') ||
+    path.startsWith('/api/super-admin') ||
+    path.startsWith('/_next')
+  )
+}
+
+function redirectToMusteriLogin(request: NextRequest, dnsHost: string) {
+  const dest = new URL(`https://${dnsHost}/musteri/login`)
+  dest.search = request.nextUrl.search
+  return NextResponse.redirect(dest, 308)
+}
+
 export function middleware(request: NextRequest) {
   const url = request.nextUrl.clone()
   const hostname = request.headers.get('host') || ''
@@ -63,13 +83,28 @@ export function middleware(request: NextRequest) {
     return NextResponse.next({ request: { headers } })
   }
 
-  // Apex / www belong to the existing POSA hub — never claim them.
-  if (host === dnsHost || host === `www.${dnsHost}`) {
-    return new NextResponse('Not found', { status: 404 })
+  // Apex / www: existing POSA hub owns the rest; this app only serves /musteri/login.
+  if (isApexPlatformHost(host)) {
+    const path = url.pathname
+    if (path === '/login' || path === '/login/') {
+      return redirectToMusteriLogin(request, dnsHost)
+    }
+    if (!isApexMusteriPath(path)) {
+      return new NextResponse('Not found', { status: 404 })
+    }
+    headers.set('x-tenant-type', path.startsWith('/super-admin') ? 'super-admin' : 'platform-app')
+    if (path === '/musteri' || path === '/musteri/') {
+      url.pathname = '/musteri/login'
+      return NextResponse.redirect(url, 308)
+    }
+    return NextResponse.next({ request: { headers } })
   }
 
   // panel.posa360.com → super admin
   if (isPanelHost(host)) {
+    if (url.pathname === '/login' || url.pathname === '/login/') {
+      return redirectToMusteriLogin(request, dnsHost)
+    }
     headers.set('x-tenant-type', 'super-admin')
     if (url.pathname === '/' || url.pathname === '' || url.pathname === '/admin') {
       url.pathname = '/super-admin'
@@ -97,8 +132,13 @@ export function middleware(request: NextRequest) {
       return NextResponse.rewrite(url, { request: { headers } })
     }
 
+    if (!isLocalDevHost(host) && (path === '/login' || path === '/login/')) {
+      return redirectToMusteriLogin(request, dnsHost)
+    }
+
     const isAppRoute =
       path.startsWith('/login') ||
+      path.startsWith('/musteri') ||
       path.startsWith('/kayit') ||
       path.startsWith('/basvuru') ||
       path.startsWith('/platform') ||
