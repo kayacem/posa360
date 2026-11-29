@@ -10,7 +10,7 @@ export function MarketingShell({
   children: React.ReactNode
   active?: 'home' | 'paketler' | 'iletisim'
 }) {
-  const kayit = '/basvuru'
+  const kayit = 'https://posa360.com/?paketler=1#paketler'
   const giris = merchantLoginUrl()
 
   const linkClass = (key: string) =>
