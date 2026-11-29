@@ -74,7 +74,7 @@ export default async function PaketlerPage() {
         </div>
 
         <div className="mt-12">
-          <PricingCards plans={plans} kayitBase="https://posa360.com/#paketler" />
+          <PricingCards plans={plans} kayitBase="/basvuru" />
         </div>
 
         {/* Comparison */}

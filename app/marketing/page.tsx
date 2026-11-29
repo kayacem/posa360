@@ -76,10 +76,10 @@ export default async function MarketingHomePage() {
     where: { isActive: true },
     orderBy: { sortOrder: 'asc' },
   })
-  const kayit = 'https://posa360.com/?paketler=1#paketler'
+  const kayit = '/basvuru'
   const highlighted = plans.find((p) => p.highlighted) || plans[1] || plans[0]
   const heroHref = highlighted
-    ? `https://posa360.com/?paketler=1&plan=${encodeURIComponent(highlighted.slug)}#paketler`
+    ? `/basvuru?plan=${encodeURIComponent(highlighted.slug)}`
     : kayit
 
   return (
