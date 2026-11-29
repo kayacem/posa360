@@ -51,6 +51,7 @@ function isApexMusteriPath(path: string): boolean {
     path === '/super-admin' ||
     path.startsWith('/super-admin/') ||
     path.startsWith('/api/auth') ||
+    path.startsWith('/api/app') ||
     path.startsWith('/api/super-admin') ||
     path.startsWith('/_next')
   )

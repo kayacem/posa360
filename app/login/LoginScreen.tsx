@@ -2,7 +2,7 @@ import { getTenantContext } from '@/lib/tenant'
 import { PLAN_FEATURES } from '@/lib/workspace-apps'
 import { LoginForm } from './LoginForm'
 
-const SIGNUP_URL = 'https://eticaret.posa360.com/basvuru'
+const SIGNUP_URL = 'https://posa360.com/musteri/basvuru'
 
 export async function LoginScreen() {
   let store: { name: string; logoUrl: string | null } | null = null

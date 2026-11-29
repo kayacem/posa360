@@ -19,6 +19,72 @@ async function resolveStorefrontTenantId(): Promise<string | null> {
   return tenant?.id || null
 }
 
+async function googlePayloadFromIdToken(idToken: string) {
+  const clientId = (
+    process.env.GOOGLE_CLIENT_ID ||
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+    process.env.AUTH_GOOGLE_ID ||
+    ''
+  ).trim()
+  const res = await fetch(
+    `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`
+  )
+  if (!res.ok) return null
+  const payload = (await res.json()) as {
+    aud?: string
+    email?: string
+    email_verified?: boolean | string
+    name?: string
+  }
+  if (!clientId || payload.aud !== clientId) return null
+  if (payload.email_verified !== true && payload.email_verified !== 'true') return null
+  const email = String(payload.email || '').trim().toLowerCase()
+  if (!email) return null
+  return { email, name: String(payload.name || '').trim() }
+}
+
+async function sessionUserFromEmail(email: string, nameHint: string) {
+  const user = await prisma.user.findUnique({
+    where: { email },
+    include: { tenantUsers: { include: { tenant: true } } },
+  })
+  if (user) {
+    return {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      tenants: user.tenantUsers.map((tu) => ({
+        tenantId: tu.tenantId,
+        tenantSlug: tu.tenant.slug,
+        role: tu.role,
+        permissions: tu.permissions || [],
+      })),
+    }
+  }
+
+  const tenantId = await resolveStorefrontTenantId()
+  if (!tenantId) return null
+  const names = (nameHint || 'Müşteri').split(' ')
+  const customer = await prisma.customer.upsert({
+    where: { tenantId_email: { tenantId, email } },
+    update: {},
+    create: {
+      tenantId,
+      email,
+      firstName: names[0] || 'Müşteri',
+      lastName: names.slice(1).join(' ') || '',
+    },
+  })
+  return {
+    id: customer.id,
+    email: customer.email,
+    name: `${customer.firstName} ${customer.lastName}`.trim(),
+    role: 'CUSTOMER' as const,
+    tenants: [{ tenantId, tenantSlug: '', role: 'CUSTOMER', permissions: [] }],
+  }
+}
+
 export const authConfig = {
   pages: {
     signIn: '/login',
@@ -32,6 +98,18 @@ export const authConfig = {
           }),
         ]
       : []),
+    Credentials({
+      id: 'google-id',
+      name: 'Google',
+      credentials: { idToken: {} },
+      async authorize(credentials) {
+        const idToken = String((credentials as { idToken?: string })?.idToken || '')
+        if (!idToken) return null
+        const payload = await googlePayloadFromIdToken(idToken)
+        if (!payload) return null
+        return sessionUserFromEmail(payload.email, payload.name)
+      },
+    }),
     Credentials({
       credentials: {
         email: {},
@@ -93,22 +171,19 @@ export const authConfig = {
   callbacks: {
     async signIn({ user, account }) {
       if (account?.provider !== 'google' || !user.email) return true
-      const tenantId = await resolveStorefrontTenantId()
-      if (!tenantId) return true
-      const names = String(user.name || 'Müşteri').split(' ')
-      await prisma.customer.upsert({
-        where: { tenantId_email: { tenantId, email: user.email.toLowerCase() } },
-        update: {},
-        create: {
-          tenantId,
-          email: user.email.toLowerCase(),
-          firstName: names[0] || 'Müşteri',
-          lastName: names.slice(1).join(' ') || '',
-        },
-      })
-      return true
+      const mapped = await sessionUserFromEmail(user.email.toLowerCase(), String(user.name || ''))
+      return Boolean(mapped)
     },
     async jwt({ token, user, account }) {
+      if (account?.provider === 'google' && user?.email) {
+        const mapped = await sessionUserFromEmail(user.email.toLowerCase(), String(user.name || ''))
+        if (mapped) {
+          token.id = mapped.id
+          token.role = mapped.role
+          token.tenants = mapped.tenants
+          return token
+        }
+      }
       if (user && user.id) {
         token.id = user.id
         token.role = user.role || (account?.provider === 'google' ? 'CUSTOMER' : '')

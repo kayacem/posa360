@@ -1,10 +1,59 @@
 'use client'
 
 import { signIn } from 'next-auth/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 type SessionTenant = { tenantSlug?: string }
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (opts: {
+            client_id: string
+            callback: (res: { credential: string }) => void
+          }) => void
+          prompt: () => void
+        }
+      }
+    }
+  }
+}
+
+function hubContext() {
+  const host = window.location.hostname
+  const path = window.location.pathname
+  const onApex = host === 'posa360.com' || host === 'www.posa360.com'
+  const onHub =
+    onApex ||
+    path.startsWith('/musteri') ||
+    host.startsWith('eticaret.') ||
+    host.startsWith('panel.') ||
+    host === 'localhost'
+  return { host, onApex, onHub }
+}
+
+function loadGoogleScript(): Promise<void> {
+  if (window.google?.accounts?.id) return Promise.resolve()
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[data-posa-gis]')
+    if (existing) {
+      existing.addEventListener('load', () => resolve())
+      existing.addEventListener('error', () => reject(new Error('gis')))
+      return
+    }
+    const el = document.createElement('script')
+    el.src = 'https://accounts.google.com/gsi/client'
+    el.async = true
+    el.defer = true
+    el.dataset.posaGis = '1'
+    el.onload = () => resolve()
+    el.onerror = () => reject(new Error('gis'))
+    document.head.appendChild(el)
+  })
+}
 
 export function LoginForm() {
   const router = useRouter()
@@ -14,7 +63,55 @@ export function LoginForm() {
   const [error, setError] = useState('')
   const [storeHint, setStoreHint] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
   const [totp, setTotp] = useState('')
+  const [googleClientId, setGoogleClientId] = useState('')
+  const [signupHref, setSignupHref] = useState('/account/register')
+  const [resetHref, setResetHref] = useState('/account/sifre-sifirla')
+
+  useEffect(() => {
+    const { onApex, onHub } = hubContext()
+    setSignupHref(onHub ? (onApex ? '/musteri/basvuru' : '/basvuru') : '/account/register')
+    setResetHref(onHub ? '/musteri/sifre-sifirla' : '/account/sifre-sifirla')
+    fetch('/api/app/auth-public')
+      .then((r) => r.json())
+      .then((data) => setGoogleClientId(String(data.googleClientId || '')))
+      .catch(() => undefined)
+    fetch('/api/auth/session', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((session) => {
+        if (session?.user?.email) routeAfterLogin(session)
+      })
+      .catch(() => undefined)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  function routeAfterLogin(session: {
+    user?: { role?: string; tenants?: SessionTenant[] }
+  }) {
+    const role: string | undefined = session?.user?.role
+    const tenants: SessionTenant[] = session?.user?.tenants || []
+    const { host, onHub } = hubContext()
+
+    if (role === 'SUPER_ADMIN') {
+      router.push('/super-admin')
+    } else if (role === 'TENANT_OWNER' || role === 'TENANT_ADMIN' || role === 'TENANT_STAFF') {
+      const slug = tenants[0]?.tenantSlug
+      if (onHub && slug) {
+        const dest = host === 'localhost' || host === '127.0.0.1'
+          ? `http://${slug}.localhost:${window.location.port || '43210'}/admin`
+          : `https://${slug}.posa360.com/admin`
+        window.location.href = dest
+        return
+      }
+      router.push('/admin')
+    } else if (role === 'CUSTOMER') {
+      router.push('/account')
+    } else {
+      router.push('/')
+    }
+    router.refresh()
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -37,34 +134,43 @@ export function LoginForm() {
 
     const response = await fetch('/api/auth/session', { cache: 'no-store' })
     const session = await response.json()
-    const role: string | undefined = session?.user?.role
-    const tenants: SessionTenant[] = session?.user?.tenants || []
-    const host = window.location.hostname
-    const onApex = host === 'posa360.com' || host === 'www.posa360.com'
-    const onHub =
-      host.startsWith('eticaret.') ||
-      host.startsWith('panel.') ||
-      host === 'localhost' ||
-      onApex
+    routeAfterLogin(session)
+  }
 
-    if (role === 'SUPER_ADMIN') {
-      router.push('/super-admin')
-    } else if (role === 'TENANT_OWNER' || role === 'TENANT_ADMIN' || role === 'TENANT_STAFF') {
-      const slug = tenants[0]?.tenantSlug
-      if (onHub && slug) {
-        const dest = host === 'localhost' || host === '127.0.0.1'
-          ? `http://${slug}.localhost:${window.location.port || '43210'}/admin`
-          : `https://${slug}.posa360.com/admin`
-        window.location.href = dest
+  async function handleGoogle() {
+    setGoogleLoading(true)
+    setError('')
+    const { onApex, onHub } = hubContext()
+    const callbackUrl = onHub && onApex ? '/musteri/login' : '/login'
+    try {
+      if (googleClientId) {
+        await loadGoogleScript()
+        if (!window.google?.accounts?.id) throw new Error('gis')
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: async (res) => {
+            const result = await signIn('google-id', {
+              idToken: res.credential,
+              redirect: false,
+            })
+            if (!result || result.error) {
+              setError('Bu Google hesabıyla kayıtlı kullanıcı yok. Önce başvurun.')
+              setGoogleLoading(false)
+              return
+            }
+            const session = await fetch('/api/auth/session', { cache: 'no-store' }).then((r) => r.json())
+            routeAfterLogin(session)
+          },
+        })
+        window.google.accounts.id.prompt()
+        setGoogleLoading(false)
         return
       }
-      router.push('/admin')
-    } else if (role === 'CUSTOMER') {
-      router.push('/account')
-    } else {
-      router.push('/')
+      await signIn('google', { callbackUrl })
+    } catch {
+      setError('Google girişi şu an açılamadı. E-posta ile giriş yapabilirsin.')
+      setGoogleLoading(false)
     }
-    router.refresh()
   }
 
   const inputClass =
@@ -166,17 +272,18 @@ export function LoginForm() {
       </button>
       <button
         type="button"
-        onClick={() => signIn('google')}
-        className="flex w-full items-center justify-center rounded-xl border px-4 py-3 text-sm font-semibold"
+        onClick={handleGoogle}
+        disabled={googleLoading}
+        className="flex w-full items-center justify-center rounded-xl border px-4 py-3 text-sm font-semibold disabled:opacity-60"
       >
-        Google ile giriş
+        {googleLoading ? 'Google açılıyor…' : 'Google ile giriş'}
       </button>
       <p className="text-center text-sm text-slate-500">
-        <a href="/account/register" className="underline">
+        <a href={signupHref} className="underline">
           Üye ol
         </a>
         {' · '}
-        <a href="/account/sifre-sifirla" className="underline">
+        <a href={resetHref} className="underline">
           Şifremi unuttum
         </a>
       </p>
