@@ -1,13 +1,8 @@
 import { getTenantContext } from '@/lib/tenant'
+import { PLAN_FEATURES } from '@/lib/workspace-apps'
 import { LoginForm } from './LoginForm'
 
 const SIGNUP_URL = 'https://eticaret.posa360.com/basvuru'
-
-const FEATURES = [
-  'Sipariş, iade ve kargo tek panelde',
-  'Kendi alan adınla, SSL dahil mağaza',
-  'iyzico, PayTR, havale ve kapıda ödeme',
-]
 
 export async function LoginScreen() {
   let store: { name: string; logoUrl: string | null } | null = null
@@ -44,20 +39,20 @@ export async function LoginScreen() {
 
         <div className="relative max-w-md">
           <h1 className="text-4xl font-bold leading-tight tracking-tight">
-            {store ? `${store.name} yönetim paneli` : 'E-ticaretin tamamı, tek panelde.'}
+            {store ? `${store.name} yönetim paneli` : 'İşletmenin tamamı, tek panelde.'}
           </h1>
           <p className="mt-4 text-lg text-teal-50/90">
-            Mağazanı aç, siparişlerini yönet, büyümeye odaklan.
+            E-ticaretten adisyona, stoktan muhasebeye — hepsi aynı yerde.
           </p>
-          <ul className="mt-8 space-y-4">
-            {FEATURES.map((f) => (
-              <li key={f} className="flex items-start gap-3">
-                <span className="mt-0.5 inline-flex h-6 w-6 flex-none items-center justify-center rounded-full bg-white/20 ring-1 ring-white/30">
-                  <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5" aria-hidden>
+          <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-3">
+            {PLAN_FEATURES.map((f) => (
+              <li key={f} className="flex items-start gap-2.5">
+                <span className="mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-white/20 ring-1 ring-white/30">
+                  <svg viewBox="0 0 20 20" fill="currentColor" className="h-3 w-3" aria-hidden>
                     <path fillRule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z" clipRule="evenodd" />
                   </svg>
                 </span>
-                <span className="text-teal-50">{f}</span>
+                <span className="text-sm text-teal-50">{f}</span>
               </li>
             ))}
           </ul>
