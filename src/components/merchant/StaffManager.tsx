@@ -11,6 +11,7 @@ const PERMS = [
   { id: 'products', label: 'Ürünler' },
   { id: 'warehouse', label: 'Depo / stok' },
   { id: 'accounting', label: 'Muhasebe' },
+  { id: 'adisyon', label: 'Adisyon / POS' },
   { id: 'audit', label: 'Denetçi (salt okuma)' },
   { id: 'purchase', label: 'Satın alma' },
   { id: 'settings', label: 'Ayarlar' },

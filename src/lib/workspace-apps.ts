@@ -22,11 +22,11 @@ export const WORKSPACE_APPS: WorkspaceApp[] = [
   { id: 'pazaryeri', href: '/admin/apps/pazaryeri', title: 'Pazaryeri araştırma', hint: 'Amazon, Etsy, Trendyol' },
   { id: 'stok', href: '/admin/stock', title: 'Stok takip', hint: 'Adet ve kritik eşik' },
   { id: 'muhasebe', href: '/admin/accounting', title: 'Muhasebe', hint: 'TDHP, yevmiye, e-fatura' },
-  { id: 'adisyon', href: '/admin/apps/adisyon', title: 'Adisyon', hint: 'Masa ve sipariş' },
+  { id: 'adisyon', href: '/admin/adisyon', title: 'Adisyon', hint: 'Masa, mutfak, QR, kasa' },
   { id: 'randevu', href: '/admin/apps/randevu', title: 'Randevu', hint: 'Saat ve müşteri' },
   { id: 'konaklama', href: '/admin/apps/konaklama', title: 'Konaklama', hint: 'Oda ve rezervasyon' },
   { id: 'yonetim', href: '/admin/apps/yonetim', title: 'İş yönetim', hint: 'Görev ve ekip' },
-  { id: 'qrmenu', href: '/admin/apps/qrmenu', title: 'QR menü', hint: 'Dijital menü' },
+  { id: 'qrmenu', href: '/admin/adisyon/qr', title: 'QR menü', hint: 'Dijital menü' },
   { id: 'seo', href: '/admin/apps/seo', title: 'Site SEO check', hint: 'Sayfa ve arama' },
 ]
 

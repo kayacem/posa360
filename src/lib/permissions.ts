@@ -1,7 +1,7 @@
 import { auth } from '@/lib/next-auth'
 import prisma from '@/lib/db'
 
-export type StaffPermission = 'orders' | 'products' | 'settings' | 'staff' | 'warehouse' | 'accounting' | 'purchase' | 'audit'
+export type StaffPermission = 'orders' | 'products' | 'settings' | 'staff' | 'warehouse' | 'accounting' | 'purchase' | 'audit' | 'adisyon'
 
 export const ALL_STAFF_PERMISSIONS: StaffPermission[] = [
   'orders',
@@ -12,6 +12,7 @@ export const ALL_STAFF_PERMISSIONS: StaffPermission[] = [
   'accounting',
   'purchase',
   'audit',
+  'adisyon',
 ]
 
 export const ROLE_PRESETS: Record<string, StaffPermission[]> = {
@@ -19,6 +20,9 @@ export const ROLE_PRESETS: Record<string, StaffPermission[]> = {
   depocu: ['warehouse', 'orders', 'products'],
   satin_almaci: ['purchase', 'warehouse', 'products'],
   satis: ['orders', 'products'],
+  garson: ['adisyon', 'orders'],
+  kasiyer: ['adisyon', 'orders'],
+  mutfak: ['adisyon'],
   muhasebe: ['accounting', 'orders'],
   denetci: ['audit'],
   salt_okunur: ['audit'],

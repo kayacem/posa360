@@ -8,6 +8,7 @@ export type AdminModule = {
 
 /** E-ticaret paketinin mağaza panelinde açtığı modüller. */
 export const ADMIN_MODULES: AdminModule[] = [
+  { href: '/admin/adisyon', title: 'Adisyon', hint: 'Masa, mutfak, QR, kasa' },
   { href: '/admin/orders', title: 'Siparişler', hint: 'Gelen siparişler ve durum' },
   { href: '/admin/products', title: 'Ürünler', hint: 'Katalog ve vitrin' },
   { href: '/admin/stock', title: 'Stok', hint: 'Kart, depo, hareket, sayım' },

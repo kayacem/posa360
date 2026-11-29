@@ -1,15 +1,5 @@
-import { AppDesk } from '@/components/workspace/AppDesk'
+import { redirect } from 'next/navigation'
 
-export default function AdisyonPage() {
-  return (
-    <AppDesk
-      title="Adisyon"
-      hint="Masa, sipariş ve kasa. Restoran adisyonu bu hesaba bağlı."
-      items={[
-        { href: '/admin/orders', label: 'Açık hesaplar', note: 'Sipariş listesi' },
-        { href: '/admin/m/CASH', label: 'Kasa', note: 'Gün sonu' },
-        { href: '/admin/products', label: 'Menü ürünleri', note: 'Satış kalemleri' },
-      ]}
-    />
-  )
+export default function AdisyonAppRedirect() {
+  redirect('/admin/adisyon')
 }

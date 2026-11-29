@@ -168,6 +168,7 @@ model Tenant {
   accBankStatements AccBankStatement[]
   accInbox        AccInbox[]
   accEdefter      AccEdefter[]
+  adisyonLink     AdisyonLink?
 }
 
 /// SaaS pricing plans (editable in super admin). Prices are placeholders until owner sets live rates.
@@ -1665,4 +1666,19 @@ model AccEdefter {
   createdAt   DateTime @default(now())
   tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   @@unique([tenantId, periodYear, periodMonth, kind])
+}
+
+/// POSA360 merchant ↔ live Posa Adisyon (posa-api :4000) tenant mapping
+model AdisyonLink {
+  id              String   @id @default(cuid())
+  tenantId        String   @unique
+  adisyonTenantId Int
+  adisyonBranchId Int
+  adisyonUserId   Int
+  adisyonSlug     String
+  adminPin        String
+  adminPhone      String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 }
