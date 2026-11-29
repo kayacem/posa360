@@ -63,10 +63,29 @@ export function AdisyonMenu() {
     await load()
   }
 
+  async function syncFromStock() {
+    setMsg('Stok kartları çekiliyor…')
+    const res = await fetch('/api/adisyon/sync-menu', { method: 'POST' })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      setMsg(data.error || 'Senkron olmadı')
+      return
+    }
+    setMsg(`${data.synced || 0} ürün stok.posa kartlarından menüye alındı`)
+    await load()
+  }
+
   return (
     <div>
-      <h1 className="text-2xl font-bold">Menü</h1>
-      <p className="text-sm text-slate-500">Posa menü API · kategori ve ürün</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Menü</h1>
+          <p className="text-sm text-slate-500">Adisyon menüsü · stok.posa kartlarıyla bağlı</p>
+        </div>
+        <button type="button" onClick={syncFromStock} className="rounded-full bg-neutral-950 px-4 py-2 text-sm text-white">
+          stok.posa’dan çek
+        </button>
+      </div>
       {msg && <p className="mt-2 text-sm text-rose-600">{msg}</p>}
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <form onSubmit={addCategory} className="rounded-2xl border bg-white p-4">

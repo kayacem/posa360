@@ -3,7 +3,7 @@ import { getTenantContext } from '@/lib/tenant'
 import { PLAN_FEATURES } from '@/lib/workspace-apps'
 import { LoginForm } from './LoginForm'
 
-const SIGNUP_URL = 'https://posa360.com/musteri/basvuru'
+const SIGNUP_URL = 'https://posa360.com/?paketler=1#paketler'
 
 export async function LoginScreen() {
   let store: { name: string; logoUrl: string | null } | null = null
@@ -22,7 +22,7 @@ export async function LoginScreen() {
   const onApex = host === 'posa360.com' || host === 'www.posa360.com'
   const onHub =
     onApex || host.startsWith('eticaret.') || host.startsWith('panel.') || host === 'localhost' || host === '127.0.0.1'
-  const signupHref = onHub ? (onApex ? '/musteri/basvuru' : '/basvuru') : '/account/register'
+  const signupHref = onHub ? SIGNUP_URL : '/account/register'
   const resetHref = onHub ? '/musteri/sifre-sifirla' : '/account/sifre-sifirla'
 
   return (

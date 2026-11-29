@@ -1,10 +1,12 @@
-import { AdisyonNav } from '@/components/adisyon/AdisyonNav'
+import { LinkedNote } from '@/components/workspace/LinkedNote'
 
 export default function AdisyonLayout({ children }: { children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Adisyon · Posa</p>
-      <AdisyonNav />
+      <LinkedNote
+        text="Menü ürünleri stok kartlarından gelir; kapanan adisyon fatura ve muhasebeye işler."
+        to={['stok', 'fatura', 'muhasebe']}
+      />
       {children}
     </div>
   )

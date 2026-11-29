@@ -10,5 +10,6 @@ export default async function KayitRedirect({
   for (const [key, value] of Object.entries(params)) {
     if (typeof value === 'string') q.set(key, value)
   }
-  redirect(`/basvuru${q.toString() ? `?${q}` : ''}`)
+  const qs = q.toString()
+  redirect(`https://posa360.com/${qs ? `?${qs}` : ''}#paketler`)
 }

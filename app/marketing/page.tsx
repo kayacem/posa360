@@ -72,7 +72,7 @@ export default async function MarketingHomePage() {
     where: { isActive: true },
     orderBy: { sortOrder: 'asc' },
   })
-  const kayit = '/basvuru'
+  const kayit = 'https://posa360.com/?paketler=1#paketler'
   const highlighted = plans.find((p) => p.highlighted) || plans[1] || plans[0]
 
   return (

@@ -1,5 +1,5 @@
-import { BasvuruForm } from '@/components/marketing/BasvuruForm'
+import { redirect } from 'next/navigation'
 
 export default function BasvuruPage() {
-  return <BasvuruForm />
+  redirect('https://posa360.com/?paketler=1#paketler')
 }

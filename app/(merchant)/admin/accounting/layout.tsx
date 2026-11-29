@@ -1,10 +1,12 @@
-import { AccNav } from '@/components/accounting/AccNav'
+import { LinkedNote } from '@/components/workspace/LinkedNote'
 
 export default function AccountingLayout({ children }: { children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Muhasebe</p>
-      <AccNav />
+      <LinkedNote
+        text="Sipariş, adisyon ve stok alışları bu hesaba fiş düşer."
+        to={['fatura', 'eticaret', 'adisyon', 'stok']}
+      />
       {children}
     </div>
   )

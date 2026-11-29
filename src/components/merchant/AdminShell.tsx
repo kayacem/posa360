@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 const NAV = [
-  { href: '/admin', label: 'Genel bakış' },
+  { href: '/admin/eticaret', label: 'Genel bakış' },
   { href: '/admin/orders', label: 'Siparişler' },
   { href: '/admin/products', label: 'Ürünler' },
   { href: '/admin/customers', label: 'Müşteriler' },

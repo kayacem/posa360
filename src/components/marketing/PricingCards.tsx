@@ -64,9 +64,10 @@ export function PricingCards({
       <div className="grid gap-6 lg:grid-cols-3">
         {sorted.map((plan) => {
           const price = yearly ? plan.yearlyPrice / 12 : plan.monthlyPrice
-          const href = `${kayitBase}?plan=${encodeURIComponent(plan.slug)}${
-            yearly ? '&billing=yearly' : ''
-          }`
+          const qs = `plan=${encodeURIComponent(plan.slug)}${yearly ? '&billing=yearly' : ''}`
+          const href = kayitBase.includes('posa360.com')
+            ? `https://posa360.com/?${qs}#paketler`
+            : `${kayitBase}?${qs}`
           return (
             <div
               key={plan.slug}

@@ -1,10 +1,12 @@
-import { StockNav } from '@/components/stock/StockNav'
+import { LinkedNote } from '@/components/workspace/LinkedNote'
 
 export default function StockLayout({ children }: { children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Stok takip</p>
-      <StockNav />
+      <LinkedNote
+        text="Adisyon kapanınca stok düşer; e-ticaret satışı aynı kartı kullanır."
+        to={['adisyon', 'eticaret']}
+      />
       {children}
     </div>
   )
