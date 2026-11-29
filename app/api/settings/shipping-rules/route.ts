@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getTenantContext } from '@/lib/tenant'
 import prisma from '@/lib/db'
+import { permissionDeniedResponse, requireTenantPermission } from '@/lib/permissions'
 
 interface CarrierRule {
   name: string
@@ -15,9 +16,15 @@ interface FreeShipping {
 }
 
 export async function POST(req: NextRequest) {
+  let ctx
+  try {
+    ctx = await requireTenantPermission('settings')
+  } catch (error) {
+    return permissionDeniedResponse(error)
+  }
   try {
     const tenantContext = await getTenantContext()
-    if (!tenantContext) {
+    if (!tenantContext || tenantContext.id !== ctx.tenantId) {
       return NextResponse.json({ error: 'Tenant bulunamadı' }, { status: 404 })
     }
 

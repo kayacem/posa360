@@ -184,6 +184,8 @@ model Plan {
   maxProducts   Int      @default(100)
   maxOrders     Int      @default(1000)
   maxStaff      Int      @default(5)
+  /// Products this plan opens (workspace app ids). Empty = every POSA360 product.
+  products      String[] @default([])
   highlighted   Boolean  @default(false)
   sortOrder     Int      @default(0)
   isActive      Boolean  @default(true)

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/next-auth'
-import { authConfig } from '@/lib/auth-config'
 import prisma from '@/lib/db'
+import { extendTenantPeriod } from '@/lib/saas-billing'
 
 export async function PATCH(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
@@ -10,10 +10,20 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
       return NextResponse.json({ error: 'Yetkisiz' }, { status: 401 })
     }
 
-    const { status } = await req.json()
+    const { status, action } = await req.json()
+    const id = (await context.params).id
+
+    if (action === 'extend') {
+      const result = await extendTenantPeriod(id, { note: 'Süper admin: ödeme alındı' })
+      return NextResponse.json({ success: true, ...result })
+    }
+
+    if (!['ACTIVE', 'SUSPENDED', 'TRIAL', 'CANCELLED'].includes(status)) {
+      return NextResponse.json({ error: 'Geçersiz durum' }, { status: 400 })
+    }
 
     await prisma.tenant.update({
-      where: { id: (await context.params).id },
+      where: { id },
       data: { status },
     })
 

@@ -13,6 +13,7 @@ export function WorkspaceShell({
   userName,
   userEmail,
   daysLabel,
+  subscription,
   children,
 }: {
   storeName: string
@@ -20,12 +21,20 @@ export function WorkspaceShell({
   userName: string
   userEmail: string
   daysLabel: string
+  /** From lib/subscription: usable=false locks every product except Ayarlar (payment). */
+  subscription?: { state: string; usable: boolean; daysLeft: number; label: string }
   children: React.ReactNode
 }) {
   const path = usePathname()
   const app = appFromPath(path)
   const initial = (userName || storeName || 'P').slice(0, 1).toUpperCase()
   const launcher = !app
+  const onSettings = path === '/admin/settings' || path.startsWith('/admin/settings/')
+  const locked = Boolean(subscription && !subscription.usable && !onSettings)
+  const warn =
+    subscription &&
+    subscription.usable &&
+    (subscription.state === 'grace' || (subscription.state === 'trial' && subscription.daysLeft <= 3))
 
   useEffect(() => {
     document.title = app ? `${app.host} · ${storeName}` : `${storeName} · POSA360`
@@ -58,6 +67,17 @@ export function WorkspaceShell({
           </form>
         </div>
       </header>
+
+      {warn && (
+        <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+          {subscription?.state === 'trial'
+            ? `Ücretsiz denemenin bitmesine ${subscription.daysLeft} gün kaldı. Kesinti olmaması için paketini başlat.`
+            : 'Ödeme günü geçti. Birkaç gün içinde ödeme yapılmazsa tüm ürünler kilitlenir.'}{' '}
+          <Link href="/admin/settings" className="font-semibold underline">
+            Ödeme yap
+          </Link>
+        </div>
+      )}
 
       {app && app.nav.length > 1 && (
         <nav className="flex gap-1 overflow-x-auto border-b border-black/5 bg-white px-3 py-2 lg:hidden">
@@ -100,7 +120,25 @@ export function WorkspaceShell({
             </div>
           </aside>
         )}
-        <main className="min-w-0 px-4 py-6">{children}</main>
+        <main className="min-w-0 px-4 py-6">
+          {locked ? (
+            <div className="mx-auto max-w-lg rounded-2xl border border-black/5 bg-white p-6 text-center">
+              <h1 className="text-xl font-semibold">{subscription?.label}</h1>
+              <p className="mt-2 text-sm text-neutral-600">
+                Tek paketle açılan tüm POSA360 ürünleri ödeme yapılana kadar kilitli. Verileriniz silinmez,
+                mağaza vitrininiz açık kalır.
+              </p>
+              <Link
+                href="/admin/settings"
+                className="mt-5 inline-flex rounded-xl bg-neutral-950 px-4 py-2 text-sm font-semibold text-white"
+              >
+                Paketi başlat
+              </Link>
+            </div>
+          ) : (
+            children
+          )}
+        </main>
       </div>
     </div>
   )

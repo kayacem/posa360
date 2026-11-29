@@ -36,7 +36,7 @@ function Form() {
     amount: number
     paymentRef: string
     paymentStatus: string
-    planEndsAt?: string
+    trialEndsAt?: string
     iban?: string
   } | null>(null)
 
@@ -73,7 +73,6 @@ function Form() {
           plan,
           billing,
           paymentMethod: 'havale',
-          paid: Boolean(iban),
         }),
       })
       const data = await res.json()
@@ -83,7 +82,7 @@ function Form() {
         amount: data.amount,
         paymentRef: data.paymentRef,
         paymentStatus: data.paymentStatus,
-        planEndsAt: data.planEndsAt,
+        trialEndsAt: data.trialEndsAt,
         iban: data.billing?.iban,
       })
     } catch (err) {
@@ -94,12 +93,11 @@ function Form() {
   }
 
   if (done) {
-    const paid = done.paymentStatus === 'PAID'
     return (
       <div className="rounded-2xl border bg-white p-6 shadow-sm">
-        <h2 className="text-2xl font-semibold">{paid ? 'Ödeme alındı, 30 günlük plan başladı' : 'Başvurunuz alındı'}</h2>
+        <h2 className="text-2xl font-semibold">Başvurunuz alındı</h2>
         <p className="mt-2 text-sm text-slate-600">
-          Sizi arayıp kurulumu panelden biz yapacağız. Mağaza kaydı siteden açılmaz.
+          Hesabınızı açıp sizi arayacağız. Tek hesapla tüm POSA360 ürünlerini 15 gün ücretsiz kullanırsınız.
         </p>
         <dl className="mt-6 space-y-2 text-sm">
           <div>
@@ -117,11 +115,9 @@ function Form() {
             </div>
           )}
         </dl>
-        {!paid && (
-          <p className="mt-4 text-sm text-slate-600">
-            Havale açıklamasına referansı yazın. Ödeme görünce 30 günlük planı başlatıp sizi ararız.
-          </p>
-        )}
+        <p className="mt-4 text-sm text-slate-600">
+          Deneme bitmeden ödeme yaparsanız paketiniz kesintisiz devam eder. Havale açıklamasına referansı yazın.
+        </p>
         <Link href="/" className="mt-6 inline-flex rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white">
           Ana sayfa
         </Link>
@@ -133,7 +129,7 @@ function Form() {
     <form onSubmit={submit} className="space-y-4 rounded-2xl border bg-white p-6 shadow-sm">
       <h1 className="text-2xl font-semibold">Paket başvurusu</h1>
       <p className="text-sm text-slate-500">
-        Paketi seç, 30 günlük ödemeyi yap. Kurulumu biz panelden yaparız, sizi ararız.
+        Paketi seç, bilgilerini bırak. Hesabını biz açarız; tüm ürünleri 15 gün ücretsiz denersin.
       </p>
       <select className="w-full rounded-xl border px-3 py-2" value={plan} onChange={(e) => setPlan(e.target.value)}>
         {plans.map((p) => (
@@ -148,7 +144,7 @@ function Form() {
           className={`rounded-full px-3 py-1 text-sm ${billing === 'monthly' ? 'bg-teal-700 text-white' : 'border'}`}
           onClick={() => setBilling('monthly')}
         >
-          30 gün
+          Aylık
         </button>
         <button
           type="button"
@@ -176,16 +172,16 @@ function Form() {
             {bank ? ` · ${bank}` : ''}
           </p>
           <p className="font-mono">{iban}</p>
-          <p className="mt-1">Tutar {money(amount)}. Gönderince 30 günlük plan başlar; kurulumu biz yaparız.</p>
+          <p className="mt-1">Tutar {money(amount)}. Ödeme onaylanınca paket başlar; deneme süresi kaybolmaz.</p>
         </div>
       ) : (
         <p className="text-sm text-slate-600">
-          Başvurudan sonra sizi arayıp havale bilgisini iletiriz. Ödeme onayında 30 günlük plan başlar.
+          Başvurudan sonra hesabını açıp seni ararız. Ödeme bilgisini deneme süresi içinde iletiriz.
         </p>
       )}
       {error && <p className="text-sm text-red-700">{error}</p>}
       <button disabled={loading} className="w-full rounded-xl bg-teal-700 py-2 text-sm font-semibold text-white">
-        {loading ? 'Gönderiliyor…' : iban ? `${money(amount)} öde ve başvur` : 'Başvur'}
+        {loading ? 'Gönderiliyor…' : '15 gün ücretsiz dene'}
       </button>
     </form>
   )
