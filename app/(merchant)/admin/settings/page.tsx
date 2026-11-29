@@ -35,7 +35,7 @@ export default async function SettingsPage() {
   const billing = daysRemaining({
     trialEndsAt: tenant?.trialEndsAt ?? null,
     nextPaymentDue: tenant?.nextPaymentDue ?? null,
-    status: tenant?.status ?? 'TRIAL',
+    status: tenant?.status ?? 'ACTIVE',
   })
 
   return (

@@ -15,7 +15,7 @@ export default async function SuperAdminLeadsPage() {
             <Link href="/super-admin" className="text-sm text-gray-500 hover:underline">
               ← Dashboard
             </Link>
-            <h1 className="text-2xl font-bold">İletişim Lead’leri</h1>
+            <h1 className="text-2xl font-bold">Başvurular</h1>
           </div>
           <Link href="/super-admin/plans" className="text-sm text-teal-700 underline">
             Planlar
@@ -28,6 +28,7 @@ export default async function SuperAdminLeadsPage() {
                 <th className="px-4 py-3">Tarih</th>
                 <th className="px-4 py-3">Ad</th>
                 <th className="px-4 py-3">İletişim</th>
+                <th className="px-4 py-3">Paket / ödeme</th>
                 <th className="px-4 py-3">Mesaj</th>
                 <th className="px-4 py-3">Durum</th>
               </tr>
@@ -35,7 +36,7 @@ export default async function SuperAdminLeadsPage() {
             <tbody>
               {leads.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
+                  <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
                     Henüz lead yok
                   </td>
                 </tr>
@@ -53,6 +54,18 @@ export default async function SuperAdminLeadsPage() {
                     <div>{lead.email}</div>
                     {lead.phone && <div className="text-xs text-gray-500">{lead.phone}</div>}
                   </td>
+                    <td className="px-4 py-3 text-xs">
+                    <div className="font-medium">{lead.planSlug || '—'}</div>
+                    <div>
+                      {lead.paymentStatus}
+                      {lead.amount ? ` · ${lead.amount} TL` : ''}
+                    </div>
+                    {lead.planEndsAt && (
+                      <div className="text-gray-500">
+                        bitiş {lead.planEndsAt.toLocaleDateString('tr-TR')}
+                      </div>
+                    )}
+                  </td>
                   <td className="px-4 py-3 max-w-xs">
                     <p className="line-clamp-3 text-gray-700">{lead.message}</p>
                   </td>
@@ -60,7 +73,7 @@ export default async function SuperAdminLeadsPage() {
                     <div className="mb-2 text-xs font-semibold uppercase text-gray-500">
                       {lead.status}
                     </div>
-                    <LeadStatusButtons id={lead.id} />
+                    <LeadStatusButtons id={lead.id} paymentStatus={lead.paymentStatus} tenantId={lead.tenantId} />
                   </td>
                 </tr>
               ))}

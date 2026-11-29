@@ -116,7 +116,7 @@ export function PricingCards({
                     : 'bg-slate-900 text-white hover:bg-slate-800'
                 }`}
               >
-                14 gün ücretsiz dene
+                30 günü başlat
               </a>
             </div>
           )

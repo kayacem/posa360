@@ -20,6 +20,10 @@ const FAQ = [
     a: 'Evet. Super admin veya destek üzerinden plan değişikliği yapılabilir; limitler yeni plana göre güncellenir.',
   },
   {
+    q: 'Deneme var mı?',
+    a: 'Hayır. Ödeme ile 30 günlük plan başlar. Kurulumu panelden ekibimiz yapar.',
+  },
+  {
     q: 'Fiyatlar kesin mi?',
     a: 'Şu anki tutarlar yer tutucudur; canlı fiyatlar duyurulunca panelden güncellenir.',
   },
@@ -51,7 +55,7 @@ export default async function PaketlerPage() {
         <div className="mx-auto max-w-2xl text-center">
           <h1 className="text-4xl font-bold tracking-tight text-slate-900">Paketler</h1>
           <p className="mt-3 text-slate-600">
-            İhtiyacına göre ölçeklen. Tüm paketlerde 14 gün deneme.
+            İhtiyacına göre ölçeklen. Ödeme ile 30 günlük plan başlar; kurulumu biz yaparız.
           </p>
           <p className="mt-2 text-xs text-amber-800/80">
             Fiyatlar yer tutucudur — nihai tutarlar sahibi tarafından belirlenecektir.
@@ -59,7 +63,7 @@ export default async function PaketlerPage() {
         </div>
 
         <div className="mt-12">
-          <PricingCards plans={plans} kayitBase="/kayit" />
+          <PricingCards plans={plans} kayitBase="/basvuru" />
         </div>
 
         {/* Comparison */}

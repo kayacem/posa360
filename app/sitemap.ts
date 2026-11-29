@@ -44,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const base = publicMarketingOrigin()
-  const paths = ['', '/paketler', '/iletisim', '/kvkk', '/gizlilik', '/mesafeli-satis']
+  const paths = ['', '/paketler', '/basvuru', '/iletisim', '/kvkk', '/gizlilik', '/mesafeli-satis']
   return paths.map((path) => ({
     url: `${base}${path || '/'}`,
     lastModified: now,

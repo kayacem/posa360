@@ -9,7 +9,7 @@ export function MarketingShell({
   children: React.ReactNode
   active?: 'home' | 'paketler' | 'iletisim'
 }) {
-  const kayit = '/kayit'
+  const kayit = '/basvuru'
   const giris = '/login'
 
   const linkClass = (key: string) =>
@@ -49,7 +49,7 @@ export function MarketingShell({
               href={kayit}
               className="rounded-full bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
             >
-              Ücretsiz Dene
+              Paket seç
             </Link>
           </div>
         </div>

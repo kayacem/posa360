@@ -47,9 +47,9 @@ const VALUE_PROPS = [
 ]
 
 const STEPS = [
-  { n: '1', t: 'Kayıt ol', d: 'Paketi seç, 14 gün ücretsiz denemeye başla.' },
-  { n: '2', t: 'Mağazanı kur', d: 'Ürünleri yükle, ödemeyi ve kargoyu bağla.' },
-  { n: '3', t: 'Satışa geç', d: 'Domain’ini doğrula, sipariş almaya başla.' },
+  { n: '1', t: 'Paketini seç, öde', d: 'Siteden paketi seç; 30 günlük plan ödemeyle başlar.' },
+  { n: '2', t: 'Seni ararız', d: 'Başvurundan sonra ekibimiz arar, kurulumu panelden biz yaparız.' },
+  { n: '3', t: 'Satışa geç', d: 'Mağazan açılınca sipariş almaya başlarsın.' },
 ]
 
 const FAQ = [
@@ -58,8 +58,8 @@ const FAQ = [
     a: 'Evet. DNS kayıtlarını ekleyip doğruladıktan sonra vitrin özel domain’inizde açılır; admin.alanadiniz.com ile panele girersiniz.',
   },
   {
-    q: 'Deneme süresi ne kadar?',
-    a: 'Tüm paketlerde 14 gün ücretsiz deneme. Kart zorunluluğu deneme sonunda paket seçiminize göre başlar.',
+    q: 'Deneme sürümü var mı?',
+    a: 'Hayır. Paketi seçip ödemeyi yaptığınızda 30 günlük plan başlar. Kurulumu biz panelden yaparız.',
   },
   {
     q: 'Hangi ödemeleri destekliyorsunuz?',
@@ -72,7 +72,7 @@ export default async function MarketingHomePage() {
     where: { isActive: true },
     orderBy: { sortOrder: 'asc' },
   })
-  const kayit = '/kayit'
+  const kayit = '/basvuru'
   const highlighted = plans.find((p) => p.highlighted) || plans[1] || plans[0]
 
   return (
@@ -89,14 +89,14 @@ export default async function MarketingHomePage() {
               Kendi alan adınla e-ticaret. Operasyon tek panelde.
             </h1>
             <p className="mt-5 max-w-xl text-lg text-slate-600">
-              Mağaza aç, domain bağla, sipariş–iade–kargoyu aynı yerden yönet. 14 gün ücretsiz dene.
+              Mağaza aç, domain bağla, sipariş–iade–kargoyu aynı yerden yönet. Paketi seç, 30 günlük planı başlat.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href={highlighted ? `${kayit}?plan=${highlighted.slug}` : kayit}
                 className="rounded-full bg-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-900/20 transition hover:bg-teal-800"
               >
-                14 gün ücretsiz başla
+                Paket seç, 30 günü başlat
               </a>
               <Link
                 href="/paketler"
@@ -191,15 +191,15 @@ export default async function MarketingHomePage() {
       {/* CTA */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <div className="rounded-[2rem] bg-gradient-to-br from-teal-800 to-teal-600 px-8 py-14 text-center text-white shadow-xl shadow-teal-900/25">
-          <h2 className="text-3xl font-bold tracking-tight">Bugün mağazanı aç.</h2>
+          <h2 className="text-3xl font-bold tracking-tight">Paketi seç, 30 günü başlat.</h2>
           <p className="mx-auto mt-3 max-w-xl text-teal-50">
-            Kart gerekmeden 14 gün dene. Beğenirsen paketine devam et.
+            Ödeme sonrası sizi ararız; kurulumu panelden biz yaparız.
           </p>
           <a
             href={kayit}
             className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-semibold text-teal-900 transition hover:bg-teal-50"
           >
-            Ücretsiz kaydol
+            Başvur ve öde
           </a>
         </div>
       </section>

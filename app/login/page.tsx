@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Giriş Yap | POSA360',
 }
 
-const SIGNUP_URL = 'https://eticaret.posa360.com/kayit'
+const SIGNUP_URL = 'https://eticaret.posa360.com/basvuru'
 
 const FEATURES = [
   'Sipariş, iade ve kargo tek panelde',
@@ -114,7 +114,7 @@ export default async function LoginPage() {
           <p className="mt-6 text-center text-sm text-slate-600">
             Henüz mağazan yok mu?{' '}
             <a href={SIGNUP_URL} className="font-semibold text-teal-700 hover:text-teal-800 hover:underline">
-              Ücretsiz mağaza aç
+              Paket seç, başvur
             </a>
           </p>
         </div>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/next-auth'
 import prisma from '@/lib/db'
+import { startPaidPlan } from '@/lib/saas-billing'
 
 export async function GET() {
   const session = await auth()
@@ -16,10 +17,18 @@ export async function PATCH(req: NextRequest) {
   if (!session || session.user.role !== 'SUPER_ADMIN') {
     return NextResponse.json({ error: 'Yetkisiz' }, { status: 401 })
   }
-  const { id, status } = await req.json()
+  const body = await req.json()
+  const id = String(body.id || '')
+  if (!id) return NextResponse.json({ error: 'id gerekli' }, { status: 400 })
+
+  if (body.action === 'paid') {
+    const lead = await startPaidPlan(id, String(body.paymentMethod || 'havale'))
+    return NextResponse.json({ lead })
+  }
+
   const lead = await prisma.lead.update({
     where: { id },
-    data: { status: String(status || 'CONTACTED') },
+    data: { status: String(body.status || 'CONTACTED') },
   })
   return NextResponse.json({ lead })
 }

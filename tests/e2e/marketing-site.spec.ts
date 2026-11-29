@@ -8,7 +8,7 @@ test.describe('Marketing site', () => {
     await checkForErrors(page, 'marketing home')
     const body = await page.textContent('body')
     expect(body).toContain('POSA360')
-    expect(body).toMatch(/Kendi alan adın|ücretsiz/i)
+    expect(body).toMatch(/Kendi alan adın|Paket/i)
     expect(body).toContain('Paketleri incele')
   })
 
@@ -43,24 +43,19 @@ test.describe('Marketing site', () => {
   })
 })
 
-test.describe('Signup with plan', () => {
-  test('kayit accepts plan query and creates trial tenant', async ({ page }) => {
+test.describe('Package application', () => {
+  test('basvuru accepts plan query and does not self-provision', async ({ page }) => {
     setupErrorListeners(page)
-    const slug = `demo${Date.now().toString(36).slice(-6)}`
-    await page.goto(`http://localhost:43210/kayit?plan=profesyonel`, {
+    await page.goto(`http://localhost:43210/basvuru?plan=profesyonel`, {
       waitUntil: 'domcontentloaded',
     })
     await page.waitForTimeout(500)
-    expect(await page.textContent('body')).toMatch(/profesyonel/i)
-
-    await page.locator('input').nth(0).fill(`Demo ${slug}`)
-    await page.locator('input').nth(1).fill(slug)
-    await page.locator('input[type="email"]').fill(`${slug}@example.com`)
-    await page.locator('input[type="password"]').fill('demo12345')
-    await page.getByRole('button', { name: /ücretsiz başla|Kayıt/i }).click()
-
-    // Should land on tenant admin (or login)
-    await page.waitForTimeout(4000)
-    expect(page.url()).toMatch(new RegExp(`${slug}\\.localhost|\\/admin|\\/login`))
+    expect(await page.textContent('body')).toMatch(/başvur|30 gün|paket/i)
+    await page.getByPlaceholder('Ad soyad').fill('Ayşe Demir')
+    await page.getByPlaceholder('E-posta').fill(`ayse-${Date.now()}@example.com`)
+    await page.getByPlaceholder('Telefon').fill('05535550000')
+    await page.getByRole('button', { name: /Başvur|öde/i }).click()
+    await expect(page.getByText(/Başvurunuz alındı|plan başladı/i)).toBeVisible({ timeout: 15000 })
+    expect(page.url()).toContain('/basvuru')
   })
 })

@@ -34,6 +34,7 @@ export const RESERVED_SIGNUP_SLUGS = new Set([
   'static',
   'login',
   'kayit',
+  'basvuru',
   'super-admin',
   'platform',
   'marketing',

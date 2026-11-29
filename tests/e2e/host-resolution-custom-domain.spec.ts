@@ -94,12 +94,12 @@ test.describe('Custom domain host resolution', () => {
     expect(body).toContain('Shop Mağaza')
   })
 
-  test('hub kayit page loads on localhost (eticaret hub)', async ({ page }) => {
-    await page.goto('http://localhost:43210/kayit', { waitUntil: 'domcontentloaded' })
-    await checkForErrors(page, 'kayit page')
+  test('hub basvuru page loads on localhost (eticaret hub)', async ({ page }) => {
+    await page.goto('http://localhost:43210/basvuru', { waitUntil: 'domcontentloaded' })
+    await checkForErrors(page, 'basvuru page')
     const body = await page.textContent('body')
-    expect(body).toMatch(/Mağaza Kaydı|Kayıt Ol/)
-    expect(page.url()).toContain('/kayit')
+    expect(body).toMatch(/başvur|Paket|30 gün/i)
+    expect(page.url()).toContain('/basvuru')
   })
 
   test('hub /admin rewrites to super-admin area', async ({ page }) => {

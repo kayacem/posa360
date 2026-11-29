@@ -4,30 +4,32 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ArrowLeft } from 'lucide-react'
 import { TenantCreateForm } from '@/components/super-admin/TenantCreateForm'
 
-export default function NewTenantPage() {
+export default async function NewTenantPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ lead?: string }>
+}) {
+  const { lead } = await searchParams
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center h-16">
-            <Link href="/super-admin/tenants">
-              <Button variant="ghost" size="sm">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Geri
-              </Button>
-            </Link>
-            <h1 className="text-2xl font-bold text-gray-900 ml-4">Yeni Tenant Oluştur</h1>
-          </div>
+      <header className="border-b bg-white">
+        <div className="mx-auto flex h-16 max-w-7xl items-center px-4">
+          <Link href="/super-admin/tenants">
+            <Button variant="ghost" size="sm">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Geri
+            </Button>
+          </Link>
+          <h1 className="ml-4 text-2xl font-bold">Panelden mağaza kur</h1>
         </div>
       </header>
-
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mx-auto max-w-4xl px-4 py-8">
         <Card>
           <CardHeader>
-            <CardTitle>Tenant Bilgileri</CardTitle>
+            <CardTitle>Kurulum</CardTitle>
           </CardHeader>
           <CardContent>
-            <TenantCreateForm />
+            <TenantCreateForm leadId={lead} />
           </CardContent>
         </Card>
       </div>

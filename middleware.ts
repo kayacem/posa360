@@ -100,6 +100,7 @@ export function middleware(request: NextRequest) {
     const isAppRoute =
       path.startsWith('/login') ||
       path.startsWith('/kayit') ||
+      path.startsWith('/basvuru') ||
       path.startsWith('/platform') ||
       path.startsWith('/api') ||
       path.startsWith('/marketing')

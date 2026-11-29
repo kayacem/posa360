@@ -54,7 +54,7 @@ export function MarketingFooter({ kayitUrl }: { kayitUrl: string }) {
             </li>
             <li>
               <a href={kayitUrl} className="hover:text-white">
-                Kayıt ol
+                Başvur
               </a>
             </li>
             <li>

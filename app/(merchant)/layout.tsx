@@ -28,7 +28,7 @@ export default async function MerchantLayout({
   const billing = daysRemaining({
     trialEndsAt: row?.trialEndsAt ?? null,
     nextPaymentDue: row?.nextPaymentDue ?? null,
-    status: row?.status ?? 'TRIAL',
+    status: row?.status ?? 'ACTIVE',
   })
 
   return (

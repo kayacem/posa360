@@ -192,19 +192,30 @@ model Plan {
 }
 
 model Lead {
-  id        String   @id @default(cuid())
-  name      String
-  email     String
-  phone     String?
-  company   String?
-  message   String
-  source    String?  @default("iletisim")
-  status    String   @default("NEW") // NEW | CONTACTED | CLOSED
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id               String    @id @default(cuid())
+  name             String
+  email            String
+  phone            String?
+  company          String?
+  message          String
+  source           String?   @default("iletisim")
+  status           String    @default("NEW") // NEW | CONTACTED | CLOSED | PROVISIONED
+  planSlug         String?
+  billingInterval  String    @default("monthly")
+  amount           Float     @default(0)
+  paymentMethod    String    @default("")
+  paymentStatus    String    @default("NONE") // NONE | PENDING | PAID | FAILED
+  paidAt           DateTime?
+  planStartsAt     DateTime?
+  planEndsAt       DateTime?
+  paymentRef       String?
+  tenantId         String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   @@index([status])
   @@index([createdAt])
+  @@index([paymentStatus])
 }
 
 model User {
